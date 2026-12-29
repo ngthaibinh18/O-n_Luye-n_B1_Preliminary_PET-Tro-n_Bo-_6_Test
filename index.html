@@ -815,7 +815,11 @@
         updateFirebaseBadge('connected', '● Đã kết nối Firestore Realtime');
 
         fbUnsub = fbDb.collection(FS_COLLECTION).doc(FS_DOC).onSnapshot(doc => {
-          if (!doc.exists) return;
+          if (!doc.exists) {
+            // Tự động khởi tạo dữ liệu lên Cloud lần đầu, không cần đẩy thủ công
+            syncToFirestore({ students, progress, answerOverrides });
+            return;
+          }
           const d = doc.data() || {};
           if (Array.isArray(d.students) && d.students.length) {
             students = d.students;
