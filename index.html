@@ -264,6 +264,12 @@
             </div>
           </div>
 
+          <!-- EXTENDED READING (PART 3, 4, 5) -->
+          <div id="extra-reading-container" class="hidden space-y-8"></div>
+
+          <!-- EXTENDED WRITING (PART 1, 2, 3) -->
+          <div id="extra-writing-container" class="hidden space-y-6"></div>
+
           <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-400">
             <span class="font-semibold italic">PET Practice Tests 1–6 (Form sách gốc)</span>
             <span id="pdf-footer-label" class="font-bold text-slate-600">B1 Preliminary (PET)</span>
@@ -1091,6 +1097,7 @@
       });
       renderPart1();
       renderPart2();
+      if (typeof renderExtraTestSections === 'function') renderExtraTestSections(testId);
       updatePill();
       showView('view-exam');
     }
@@ -1485,6 +1492,316 @@
       handleMssvLookup();
       initSavedFirebase();
     };
+  </script>
+  <script>
+    /* ==================== TEST 1 EXTENDED DATA (FROM 0003.jpg – 0007.jpg) ==================== */
+    const EXTENDED_TESTS = {
+      1: {
+        part3: {
+          title: '“Holidays in Norwich”',
+          instruction: 'Look at the statements below about holidays in and around the city of Norwich in England. Read the text below to decide if each statement is correct or incorrect. If it is correct, mark A. If it is incorrect, mark B.',
+          questions: [
+            { q: 11, text: 'There are only a lot of tourists in Norwich in the summer.' },
+            { q: 12, text: 'You don’t have to pay a lot of money to stay in Norwich.' },
+            { q: 13, text: 'All your meals are included in the cost of a room at the Beeches Hotel.' },
+            { q: 14, text: 'It is cheaper to stay at the Beeches Hotel in the winter.' },
+            { q: 15, text: '“The Cathedral” is the name of a theatre in Norwich.' },
+            { q: 16, text: 'Anyone can go to the “Fire from Heaven” show.' },
+            { q: 17, text: 'The Sainsbury Centre has art from all over the world.' },
+            { q: 18, text: 'If you don’t eat meat, you shouldn’t eat in the Sainsbury Centre canteen.' },
+            { q: 19, text: 'You can save a lot of money at the factory shoe shops.' },
+            { q: 20, text: 'The Broads are not really suitable for a family holiday.' }
+          ],
+          passageLeft: [
+            'Norwich is the capital of East Anglia, an area on the east coast of England which is famous for its natural beauty and impressive architecture. Norwich is a wonderful city to explore and is popular with tourists all year round.',
+            'Norwich is not a city of luxurious hotels but it has a good selection of reasonably priced places to stay in, both in the city centre and further out. The Beeches Hotel, for example, next to the cathedral, has a beautiful Victorian garden and has just over twenty double rooms. Comfortable accommodation costs £65 for two nights’ bed and breakfast per person; weekend breaks from October to May cost £59 per person. Norwich is famous for its magnificent cathedral. The cathedral has a summer programme of music and events which is open to the general public. One event, “Fire from Heaven”, is a drama and musical performance with fireworks, a laser light show and a carnival with local people dressed in colourful costumes.',
+            'Norwich is also home to the Sainsbury Centre For The Visual Arts, a world-class collection of international art'
+          ],
+          passageRight: [
+            'in a building at the University of East Anglia designed by Sir Norman Foster. This is well worth a visit and there is a lovely canteen with an excellent selection of hot and cold snacks. It also specializes in vegetarian food.',
+            'The city has a new professional theatre, the Playhouse, on the River Wensum. The city’s annual international arts festival is from 10-20 October. Not on the classic tourist agenda but well worth a visit are the factory shoe shops in Norwich (for men, women and children). Here you can buy shoes for less than half the shop price.',
+            'Finally, if you fancy a complete break from the stresses of everyday life, you could hire a boat and spend a few days cruising along the rivers of the famous Norfolk Broads. The Broads have changed for the better in recent years. In our environmentally friendly age, the emphasis has moved towards the quiet enjoyment of nature and wildlife. You can hire a boat, big or small, for an hour or two or even up to a week or two. This makes a perfect day out or holiday for people of all ages.'
+          ]
+        },
+        part4: {
+          title: '“Mandy Jones - Holiday Company Manager”',
+          instruction: 'Read the text and questions below. For each question, mark the letter next to the correct answer A, B, C or D.',
+          passageLeft: [
+            'I did a business administration degree at Bristol University and then worked for a credit card company for eight years. During this time, I was assistant marketing manager. I gained a lot of useful experience doing this job, but in 1997, I decided that I needed a change. I moved to Thomson Holidays where I have worked as a manager ever since. My main job is to think up new and interesting ideas for holidays.',
+            'When I’m working from my office in the UK, I arrive at 9 a.m. First I answer my e-mails, then plan the day. My role is to investigate new projects for Thomson Holidays in our Mediterranean resorts. I am responsible for thinking up ideas, developing them and evaluating their success.',
+            'We have lots of meetings in the office which involve the marketing department, holiday reps and people that we'
+          ],
+          passageRight: [
+            'bring in from outside such as entertainment organisers. The aim is to develop an exciting idea into a realistic and workable project.',
+            'Once a month I spend a few days overseas checking possible resorts, meeting with reps to develop their roles and working out how events should be sold to the customer. I work with resort supervisors, use their local knowledge of bars and clubs for venues, talk through new ideas and find out how existing ones are working. I also meet holidaymakers.',
+            'I have to be very open-minded because ideas come from anywhere. I love my job because I get to travel and I am working on projects that really excite me.'
+          ],
+          questions: [
+            { q: 21, text: 'What is the writer’s main purpose in writing the text?', options: { A: 'To explain the best way to choose a holiday.', B: 'To advise people on holiday resorts.', C: 'To explain what her job involves.', D: 'To show how stressful her job is.' } },
+            { q: 22, text: 'What do we learn about the writer in the first paragraph?', options: { A: 'She learned a lot from her first job.', B: 'She disliked her first job.', C: 'She lost her first job.', D: 'She worked in the administration department of Bristol University.' } },
+            { q: 23, text: 'The writer has to', options: { A: 'send e-mails all day.', B: 'find out if new ideas could actually work.', C: 'entertain the holiday reps.', D: 'spend all of her time having meetings in the office.' } },
+            { q: 24, text: 'What does she say about her job?', options: { A: 'She never knows where or how a new idea might come to her.', B: 'It makes her very popular with lots of people.', C: 'She spends too much time in bars and clubs.', D: 'She has a few problems with local people at the resorts.' } },
+            { q: 25, text: 'Which of the following is the best description of the writer?', options: { A: 'A working woman who very much enjoys what she does for a living.', B: 'The travel agent who is trying to get a promotion.', C: 'A woman who spends a lot of time on holiday and has an easy life.', D: 'A woman who makes a lot of money by going to clubs and bars.' } }
+          ]
+        },
+        part5: {
+          title: '“Ask your pharmacist first”',
+          instruction: 'Read the text below and choose the correct word for each space. For each question, choose the correct letter A, B, C or D.',
+          passage: 'Minor (0) <strong><em>illnesses</em></strong> have a nasty habit of striking (26) ………………… the wrong time, don’t they? (27) ………………… you have a pile of things to do at work and even more on your plate at home, the last thing you want is a (28) ………………… throat or a tension headache to drag you down. (29) ………………… this summer, when you’re feeling (30) ………………… the weather, remember that a visit to your (31) ………………… pharmacy (32) ………………… be a real bonus in helping you get the right remedy to ease your symptoms. But it’s not (33) ………………… the medication that assists the cure - only at a pharmacy will you find expert (34) ………………… from a highly trained health professional. Just try asking a supermarket shelf what it (35) ………………… for family health problems!',
+          questions: [
+            { q: 26, options: { A: 'for', B: 'at', C: 'in', D: 'to' } },
+            { q: 27, options: { A: 'However', B: 'Although', C: 'Despite', D: 'When' } },
+            { q: 28, options: { A: 'cut', B: 'sore', C: 'hurt', D: 'injured' } },
+            { q: 29, options: { A: 'So', B: 'Then', C: 'As', D: 'On' } },
+            { q: 30, options: { A: 'over', B: 'under', C: 'beneath', D: 'below' } },
+            { q: 31, options: { A: 'native', B: 'national', C: 'local', D: 'domestic' } },
+            { q: 32, options: { A: 'must', B: 'ought', C: 'can', D: 'did' } },
+            { q: 33, options: { A: 'just', B: 'then', C: 'since', D: 'as' } },
+            { q: 34, options: { A: 'messages', B: 'preparation', C: 'therapy', D: 'advice' } },
+            { q: 35, options: { A: 'recommends', B: 'commands', C: 'orders', D: 'wants' } }
+          ]
+        },
+        writing: {
+          part1: {
+            instruction: 'Here are some sentences about sport. For each question, complete the second sentence so that it means the same as the first, using no more than three words. Write only the missing words.',
+            example: 'I prefer swimming to cycling. → I like swimming more than cycling.',
+            items: [
+              { q: 1, s1: 'If you don’t practise every week, you won’t be a stronger swimmer.', before: 'You won’t be a stronger swimmer unless', after: 'every week.' },
+              { q: 2, s1: 'Why don’t you join a swimming team?', before: 'If I were you,', after: 'join a swimming team.' },
+              { q: 3, s1: 'You can play tennis both indoors and outdoors.', before: 'Tennis can', after: 'both indoors and outdoors.' },
+              { q: 4, s1: 'A lot of people play tennis at this club.', before: 'There are a lot of people', after: 'tennis at this club.' },
+              { q: 5, s1: '“I haven’t got time to play tennis often”, she said.', before: 'She said that she', after: 'enough time to play tennis often.' }
+            ]
+          },
+          part2: {
+            prompt: 'An English friend of yours called Anne sent you a birthday present, which you liked. Write a card to Anne. In your card, you should:\n• Thank her for the present.\n• Say why you liked it.\n• Tell her about one other present that you got for your birthday.\nWrite 35–45 words.'
+          },
+          part3: {
+            q7: 'Question 7 (Letter): This is part of a letter you receive from an English penfriend:\n“Don’t forget to tell me about the area you live in and what you and your friends do in your free time.”\nWrite a letter to your penfriend in about 100 words.',
+            q8: 'Question 8 (Story): Your English teacher has asked you to write a story. Your story must begin with this sentence:\n“I was worried about the journey.”\nWrite your story in about 100 words.'
+          }
+        }
+      }
+    };
+
+    const STORAGE_EXTRA_ANS = 'pet_b1_extra_answers_v1';
+    const STORAGE_WRITING_DATA = 'pet_b1_writing_data_v1';
+
+    function loadExtraState(key) {
+      try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+    }
+    function saveExtraAnswer(testId, q, val) {
+      const store = loadExtraState(STORAGE_EXTRA_ANS);
+      const who = currentUser ? currentUser.mssv : 'GUEST';
+      if (!store[who]) store[who] = {};
+      if (!store[who][testId]) store[who][testId] = {};
+      store[who][testId][q] = val;
+      localStorage.setItem(STORAGE_EXTRA_ANS, JSON.stringify(store));
+      if (typeof syncToFirestore === 'function') syncToFirestore({ extraAnswers: store });
+    }
+    function saveExtraWriting(testId) {
+      const store = loadExtraState(STORAGE_WRITING_DATA);
+      const who = currentUser ? currentUser.mssv : 'GUEST';
+      if (!store[who]) store[who] = {};
+      const w1 = {};
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById(`wr-p1-${testId}-${i}`);
+        if (el) w1[i] = el.value.trim();
+      }
+      store[who][testId] = {
+        p1: w1,
+        p2: (document.getElementById(`wr-p2-${testId}`) || {}).value || '',
+        p3: (document.getElementById(`wr-p3-${testId}`) || {}).value || '',
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(STORAGE_WRITING_DATA, JSON.stringify(store));
+      if (typeof syncToFirestore === 'function') syncToFirestore({ writingData: store });
+      const st = document.getElementById(`wr-status-${testId}`);
+      if (st) st.textContent = `✓ Đã lưu lúc ${new Date().toLocaleTimeString('vi-VN')}`;
+      showToast(`Đã lưu bài Writing Test ${testId}!`, 'success');
+    }
+    function updateExtraWordCount(inputId, outId) {
+      const el = document.getElementById(inputId);
+      const out = document.getElementById(outId);
+      if (!el || !out) return;
+      const n = el.value.trim() ? el.value.trim().split(/\s+/).length : 0;
+      out.textContent = `${n} từ`;
+    }
+    function selectExtraChoice(testId, q, val, letters) {
+      saveExtraAnswer(testId, q, val);
+      letters.forEach(l => {
+        const b = document.getElementById(`ex-opt-${testId}-${q}-${l}`);
+        if (!b) return;
+        b.className = l === val
+          ? 'h-8 min-w-[34px] px-2 rounded border-2 border-indigo-700 bg-indigo-700 text-white text-xs font-extrabold transition'
+          : 'h-8 min-w-[34px] px-2 rounded border border-slate-300 bg-white text-slate-700 text-xs font-extrabold hover:border-indigo-500 hover:bg-indigo-50 transition';
+      });
+      const box = document.getElementById(`ex-box-${testId}-${q}`);
+      if (box) { box.textContent = val; box.className = 'w-9 h-9 rounded border-2 border-indigo-700 bg-indigo-50 text-indigo-900 font-extrabold text-sm flex items-center justify-center'; }
+    }
+
+    function renderExtraTestSections(testId) {
+      const rCont = document.getElementById('extra-reading-container');
+      const wCont = document.getElementById('extra-writing-container');
+      if (!rCont || !wCont) return;
+      const ext = EXTENDED_TESTS[testId];
+      if (!ext) {
+        rCont.classList.add('hidden'); rCont.innerHTML = '';
+        wCont.classList.add('hidden'); wCont.innerHTML = '';
+        return;
+      }
+
+      const who = currentUser ? currentUser.mssv : 'GUEST';
+      const savedAns = ((loadExtraState(STORAGE_EXTRA_ANS)[who] || {})[testId]) || {};
+      const savedWr = ((loadExtraState(STORAGE_WRITING_DATA)[who] || {})[testId]) || { p1: {}, p2: '', p3: '' };
+
+      // PART 3 HTML
+      const p3Rows = ext.part3.questions.map(item => {
+        const cur = savedAns[item.q] || '';
+        const btns = ['A', 'B'].map(l => `<button type="button" id="ex-opt-${testId}-${item.q}-${l}" onclick="selectExtraChoice(${testId}, ${item.q}, '${l}', ['A','B'])"
+          class="${cur === l ? 'h-8 min-w-[34px] px-2 rounded border-2 border-indigo-700 bg-indigo-700 text-white text-xs font-extrabold transition' : 'h-8 min-w-[34px] px-2 rounded border border-slate-300 bg-white text-slate-700 text-xs font-extrabold hover:border-indigo-500 hover:bg-indigo-50 transition'}">${l}</button>`).join('');
+        return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2 border-b border-slate-200 last:border-0">
+          <p class="text-xs sm:text-sm text-slate-800"><strong class="text-rose-600">${item.q}.</strong> ${item.text}</p>
+          <div class="flex items-center gap-1.5 shrink-0">${btns}<div id="ex-box-${testId}-${item.q}" class="${cur ? 'w-9 h-9 rounded border-2 border-indigo-700 bg-indigo-50 text-indigo-900 font-extrabold text-sm flex items-center justify-center' : 'w-9 h-9 rounded border-2 border-slate-800 bg-white text-slate-400 font-extrabold text-sm flex items-center justify-center'}">${cur || '—'}</div></div>
+        </div>`;
+      }).join('');
+
+      // PART 4 HTML
+      const p4Rows = ext.part4.questions.map(item => {
+        const cur = savedAns[item.q] || '';
+        const opts = ['A', 'B', 'C', 'D'].map(l => `<button type="button" id="ex-opt-${testId}-${item.q}-${l}" onclick="selectExtraChoice(${testId}, ${item.q}, '${l}', ['A','B','C','D'])"
+          class="w-full text-left flex items-start gap-2 px-3 py-1.5 rounded-lg border text-xs sm:text-sm transition ${cur === l ? 'border-2 border-indigo-700 bg-indigo-50 font-bold text-indigo-900' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'}"><span class="font-extrabold">${l}.</span><span>${item.options[l]}</span></button>`).join('');
+        return `<div class="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs sm:text-sm font-bold text-slate-900"><span class="text-rose-600">${item.q}.</span> ${item.text}</p>
+            <div id="ex-box-${testId}-${item.q}" class="shrink-0 ${cur ? 'w-9 h-9 rounded border-2 border-indigo-700 bg-indigo-50 text-indigo-900 font-extrabold text-sm flex items-center justify-center' : 'w-9 h-9 rounded border-2 border-slate-800 bg-white text-slate-400 font-extrabold text-sm flex items-center justify-center'}">${cur || '—'}</div>
+          </div>
+          <div class="grid grid-cols-1 gap-1.5">${opts}</div>
+        </div>`;
+      }).join('');
+
+      // PART 5 HTML
+      const p5Rows = ext.part5.questions.map(item => {
+        const cur = savedAns[item.q] || '';
+        const btns = ['A', 'B', 'C', 'D'].map(l => `<button type="button" id="ex-opt-${testId}-${item.q}-${l}" onclick="selectExtraChoice(${testId}, ${item.q}, '${l}', ['A','B','C','D'])"
+          class="${cur === l ? 'px-2.5 py-1.5 rounded border-2 border-indigo-700 bg-indigo-700 text-white text-xs font-bold transition' : 'px-2.5 py-1.5 rounded border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:border-indigo-500 hover:bg-indigo-50 transition'}">${l}. ${item.options[l]}</button>`).join('');
+        return `<div class="flex flex-col md:flex-row md:items-center justify-between gap-2 py-2 border-b border-slate-200 last:border-0">
+          <span class="text-xs sm:text-sm font-extrabold text-rose-600 shrink-0 w-10">${item.q}.</span>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 flex-1">${btns}</div>
+          <div id="ex-box-${testId}-${item.q}" class="shrink-0 ${cur ? 'w-9 h-9 rounded border-2 border-indigo-700 bg-indigo-50 text-indigo-900 font-extrabold text-sm flex items-center justify-center' : 'w-9 h-9 rounded border-2 border-slate-800 bg-white text-slate-400 font-extrabold text-sm flex items-center justify-center'}">${cur || '—'}</div>
+        </div>`;
+      }).join('');
+
+      rCont.innerHTML = `
+        <!-- PART 3 -->
+        <div class="pt-6 border-t-2 border-dashed border-slate-300 space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-indigo-800 text-white px-3 py-1 rounded text-xs font-bold uppercase">PART 3</span>
+            <span class="bg-rose-600 text-white px-3 py-1 rounded text-xs font-bold">Questions 11–20</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 italic">${ext.part3.instruction}</p>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/40 px-4 py-2">${p3Rows}</div>
+          <div class="space-y-2">
+            <h4 class="text-center text-base sm:text-lg font-extrabold text-rose-700">${ext.part3.title}</h4>
+            <div class="rounded-lg border-2 border-rose-400 bg-rose-50/40 p-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <div class="space-y-3 md:border-r md:border-dotted md:border-rose-400 md:pr-4">${ext.part3.passageLeft.map(p => `<p>${p}</p>`).join('')}</div>
+              <div class="space-y-3">${ext.part3.passageRight.map(p => `<p>${p}</p>`).join('')}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART 4 -->
+        <div class="pt-6 border-t-2 border-dashed border-slate-300 space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-indigo-800 text-white px-3 py-1 rounded text-xs font-bold uppercase">PART 4</span>
+            <span class="bg-rose-600 text-white px-3 py-1 rounded text-xs font-bold">Questions 21–25</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 italic">${ext.part4.instruction}</p>
+          <div class="space-y-2">
+            <h4 class="text-center text-base sm:text-lg font-extrabold text-rose-700">${ext.part4.title}</h4>
+            <div class="rounded-lg border-2 border-rose-400 bg-rose-50/40 p-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              <div class="space-y-3 md:border-r md:border-dotted md:border-rose-400 md:pr-4">${ext.part4.passageLeft.map(p => `<p>${p}</p>`).join('')}</div>
+              <div class="space-y-3">${ext.part4.passageRight.map(p => `<p>${p}</p>`).join('')}</div>
+            </div>
+          </div>
+          <div class="space-y-3">${p4Rows}</div>
+        </div>
+
+        <!-- PART 5 -->
+        <div class="pt-6 border-t-2 border-dashed border-slate-300 space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-indigo-800 text-white px-3 py-1 rounded text-xs font-bold uppercase">PART 5</span>
+            <span class="bg-rose-600 text-white px-3 py-1 rounded text-xs font-bold">Questions 26–35</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 italic">${ext.part5.instruction}</p>
+          <div class="space-y-2">
+            <h4 class="text-center text-base sm:text-lg font-extrabold text-rose-700">${ext.part5.title}</h4>
+            <div class="rounded-lg border-2 border-rose-400 bg-rose-50/40 p-4 text-xs sm:text-sm text-slate-800 leading-loose">${ext.part5.passage}</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/40 px-4 py-2">${p5Rows}</div>
+        </div>
+      `;
+      rCont.classList.remove('hidden');
+
+      // WRITING HTML
+      const wP1Rows = ext.writing.part1.items.map(it => `
+        <div class="space-y-1 text-xs sm:text-sm">
+          <p class="text-slate-700"><strong class="text-rose-600">${it.q}.</strong> ${it.s1}</p>
+          <div class="flex flex-wrap items-center gap-2 font-bold text-slate-900">
+            <span>${it.before}</span>
+            <input id="wr-p1-${testId}-${it.q}" type="text" value="${(savedWr.p1 && savedWr.p1[it.q]) || ''}" placeholder="..." class="px-2.5 py-1 rounded border-2 border-slate-300 focus:border-indigo-500 outline-none text-xs sm:text-sm font-semibold w-44" />
+            <span>${it.after}</span>
+          </div>
+        </div>`).join('');
+
+      wCont.innerHTML = `
+        <div class="pt-6 border-t-4 border-rose-600 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="bg-rose-600 text-white px-3 py-1 rounded text-xs font-extrabold uppercase">PAPER 1 • WRITING</span>
+              <span class="bg-indigo-800 text-white px-3 py-1 rounded text-xs font-bold uppercase">PART 1–3</span>
+            </div>
+            <span id="wr-status-${testId}" class="text-xs font-bold text-emerald-700">${savedWr.updatedAt ? '✓ Đã lưu trước đó' : 'Tự động lưu khi bấm nút Lưu'}</span>
+          </div>
+
+          <div class="rounded-lg border-2 border-rose-400 bg-rose-50/30 p-4 space-y-3">
+            <p class="text-xs sm:text-sm text-slate-600 italic">${ext.writing.part1.instruction}</p>
+            <p class="text-xs text-slate-500 italic"><strong>Example:</strong> ${ext.writing.part1.example}</p>
+            <div class="space-y-3 pt-2 border-t border-rose-200">${wP1Rows}</div>
+          </div>
+
+          <div class="rounded-lg border border-slate-300 bg-white p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="bg-indigo-800 text-white px-2.5 py-0.5 rounded text-xs font-bold uppercase">PART 2 • Question 6</span>
+              <span id="wr-p2-cnt-${testId}" class="text-xs font-bold text-indigo-700">0 từ</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line italic">${ext.writing.part2.prompt}</p>
+            <textarea id="wr-p2-${testId}" rows="4" oninput="updateExtraWordCount('wr-p2-${testId}','wr-p2-cnt-${testId}')" placeholder="Viết card trả lời Anne (35–45 từ)..." class="w-full rounded-xl border-2 border-slate-300 p-3 text-xs sm:text-sm focus:border-indigo-500 outline-none">${savedWr.p2 || ''}</textarea>
+          </div>
+
+          <div class="rounded-lg border border-slate-300 bg-white p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="bg-indigo-800 text-white px-2.5 py-0.5 rounded text-xs font-bold uppercase">PART 3 • Questions 7–8</span>
+              <span id="wr-p3-cnt-${testId}" class="text-xs font-bold text-indigo-700">0 từ</span>
+            </div>
+            <div class="text-xs sm:text-sm text-slate-700 space-y-2 italic">
+              <p class="whitespace-pre-line">${ext.writing.part3.q7}</p>
+              <p class="whitespace-pre-line pt-2 border-t border-slate-200">${ext.writing.part3.q8}</p>
+            </div>
+            <textarea id="wr-p3-${testId}" rows="5" oninput="updateExtraWordCount('wr-p3-${testId}','wr-p3-cnt-${testId}')" placeholder="Chọn Question 7 hoặc 8 và viết bài (~100 từ)..." class="w-full rounded-xl border-2 border-slate-300 p-3 text-xs sm:text-sm focus:border-indigo-500 outline-none">${savedWr.p3 || ''}</textarea>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" onclick="saveExtraWriting(${testId})" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold px-6 py-2.5 shadow-md transition">
+              💾 Lưu bài Writing Test ${testId}
+            </button>
+          </div>
+        </div>
+      `;
+      wCont.classList.remove('hidden');
+      updateExtraWordCount(`wr-p2-${testId}`, `wr-p2-cnt-${testId}`);
+      updateExtraWordCount(`wr-p3-${testId}`, `wr-p3-cnt-${testId}`);
+    }
   </script>
 </body>
 </html>
