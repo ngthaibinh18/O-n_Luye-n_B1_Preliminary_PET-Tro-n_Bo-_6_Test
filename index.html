@@ -890,15 +890,25 @@
       showToast('Đã ngắt kết nối Firebase.', 'info');
     }
 
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD6QX34G3UFDX00onjx7bX5YxMcRQp0qIs",
+      authDomain: "pet-b1-ontap-cdvd.firebaseapp.com",
+      projectId: "pet-b1-ontap-cdvd",
+      storageBucket: "pet-b1-ontap-cdvd.firebasestorage.app",
+      messagingSenderId: "694815087700",
+      appId: "1:694815087700:web:a0d6b90d2bb985472161c1",
+      measurementId: "G-GP6SJB5NXP"
+    };
+
     function initSavedFirebase() {
+      let cfg = DEFAULT_FIREBASE_CONFIG;
       const raw = localStorage.getItem(STORAGE_FIREBASE_CFG);
-      if (!raw) return;
-      try {
-        const cfg = JSON.parse(raw);
-        const inp = document.getElementById('firebase-config-input');
-        if (inp) inp.value = JSON.stringify(cfg, null, 2);
-        connectFirebase(cfg);
-      } catch { /* ignore */ }
+      if (raw) {
+        try { cfg = JSON.parse(raw); } catch { cfg = DEFAULT_FIREBASE_CONFIG; }
+      }
+      const inp = document.getElementById('firebase-config-input');
+      if (inp) inp.value = JSON.stringify(cfg, null, 2);
+      connectFirebase(cfg);
     }
 
     /**
