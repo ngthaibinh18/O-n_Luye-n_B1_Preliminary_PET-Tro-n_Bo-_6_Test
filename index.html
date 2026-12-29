@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Luyện B1 Preliminary (PET) - Trọn Bộ 6 Test (User & Admin)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      min-height: 100vh;
+    }
+    .exam-paper {
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06);
+      border: 1px solid #cbd5e1;
+    }
+    .sign-navy {
+      background: repeating-linear-gradient(-45deg, #1e3a8a, #1e3a8a 6px, #ffffff 6px, #ffffff 11px);
+      padding: 6px;
+      border: 2px solid #1e3a8a;
+    }
+    .sign-navy-inner {
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .sign-red {
+      border: 3px double #b91c1c;
+      background: #fff5f5;
+      color: #991b1b;
+    }
+    .sign-email {
+      background: #eef2ff;
+      border: 2px solid #312e81;
+      box-shadow: -4px 4px 0 #c7d2fe, -6px 6px 0 #312e81;
+    }
+    .sign-note {
+      background: #fefce8;
+      border: 2px dashed #ca8a04;
+      box-shadow: 3px 3px 0 #fef08a;
+    }
+    .sign-label {
+      background: #f0fdf4;
+      border: 2px solid #15803d;
+      box-shadow: 3px 3px 0 #bbf7d0;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); border-color: #ef4444; }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.15); border-color: #dc2626; }
+    }
+    .unanswered-pulse {
+      animation: pulseBorder 1.5s infinite;
+      border: 2px solid #ef4444 !important;
+      background-color: #fef2f2 !important;
+    }
+    .answer-box {
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      border: 2.5px solid #0f172a;
+      border-radius: 0.5rem;
+      background: #ffffff;
+      color: #94a3b8;
+      transition: all 0.2s ease;
+    }
+    .answer-box.filled { background: #eff6ff; border-color: #1d4ed8; color: #1e3a8a; }
+    .answer-box.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .answer-box.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="handleLogoClick()">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-600 to-indigo-700 text-white flex items-center justify-center font-extrabold text-sm shadow">
+          B1
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">
+            Ôn Luyện B1 Preliminary (PET)
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">
+            Trọn bộ 6 Test • User &amp; Admin Panel
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="header-user-info" class="hidden items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 py-1.5 rounded-xl text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="header-user-text"></span>
+        </div>
+        <button id="btn-logout" type="button" onclick="logout()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 transition">
+          Đổi MSSV
+        </button>
+        <button id="btn-admin-header" type="button" onclick="openAdminEntry()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition shadow-sm flex items-center gap-1.5">
+          <span>🛡️</span><span>Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: LOGIN SCREEN ==================== -->
+    <section id="view-login" class="max-w-md mx-auto mt-4 sm:mt-8">
+      <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+        <div class="bg-gradient-to-r from-rose-600 via-red-600 to-indigo-700 px-6 py-6 text-white">
+          <p class="text-xs uppercase tracking-wider font-semibold text-white/80 mb-1">Hệ thống ôn thi trực tuyến</p>
+          <h2 class="text-2xl font-extrabold leading-tight">Đăng nhập bằng MSSV</h2>
+          <p class="text-xs sm:text-sm text-white/90 mt-1.5">
+            Tự động nhận diện tên sinh viên và lưu tiến độ riêng cho từng Test (Test 1 – Test 6).
+          </p>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <div>
+            <label for="mssv-input" class="block text-sm font-bold text-slate-700 mb-2">Mã số sinh viên (MSSV)</label>
+            <input
+              id="mssv-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Ví dụ: 2409022016"
+              oninput="handleMssvLookup()"
+              onkeydown="if(event.key==='Enter') login()"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none text-base font-semibold tracking-wide transition uppercase"
+            />
+          </div>
+
+          <div id="lookup-feedback" class="min-h-[56px] flex items-center"></div>
+
+          <button id="btn-login" type="button" onclick="login()" disabled class="w-full py-3.5 rounded-2xl font-bold text-sm sm:text-base text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed shadow-md transition">
+            Vào Sảnh Chính 6 Test →
+          </button>
+
+          <div class="pt-3 border-t border-slate-100">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-2">MSSV mẫu (bấm chọn nhanh):</p>
+            <div id="sample-mssv-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MAIN HUB (6 TESTS) ==================== -->
+    <section id="view-hub" class="hidden space-y-6">
+      <div class="rounded-3xl bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-700 p-6 sm:p-8 text-white shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-200">Sảnh chính ôn luyện</p>
+            <h2 id="hub-user-name" class="mt-1 text-2xl sm:text-3xl font-extrabold"></h2>
+            <p id="hub-user-meta" class="mt-1 text-sm text-indigo-100"></p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <div class="rounded-2xl bg-white/15 px-4 py-3 backdrop-blur-sm">
+              <p class="text-xs text-indigo-100">Đạt chuẩn B1 (≥70%)</p>
+              <p id="hub-passed-count" class="text-2xl font-extrabold">0/6</p>
+            </div>
+            <div class="rounded-2xl bg-white/15 px-4 py-3 backdrop-blur-sm">
+              <p class="text-xs text-indigo-100">Tổng lượt làm bài</p>
+              <p id="hub-total-attempts" class="text-2xl font-extrabold">0</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-extrabold text-slate-900">Chọn Test để bắt đầu ôn tập</h3>
+          <span class="rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-bold text-indigo-700">
+            Vạch mốc Pass B1: 7/10 câu (70%) • Thang Cambridge 140/170
+          </span>
+        </div>
+        <div id="tests-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: EXAM WORKSPACE (PDF STYLE) ==================== -->
+    <section id="view-exam" class="hidden space-y-6 pb-16">
+      <!-- Sticky Toolbar -->
+      <div class="sticky top-[65px] z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-md backdrop-blur sm:px-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="goToHub()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
+              ← Sảnh chính
+            </button>
+            <div>
+              <h2 id="exam-title" class="text-sm sm:text-base font-extrabold text-slate-900">Test 1</h2>
+              <p class="text-[11px] text-slate-500">Reading Part 1 (Q1–5) &amp; Part 2 (Q6–10)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 sm:gap-3">
+            <span id="progress-pill" class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-extrabold text-indigo-700 border border-indigo-200">
+              Đã làm: 0/10 câu
+            </span>
+            <button id="btn-submit-top" type="button" onclick="submitExam()" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition">
+              Nộp bài &amp; Chấm điểm
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Strict Validation Banner -->
+      <div id="validation-banner" class="hidden rounded-2xl border-2 border-red-400 bg-red-50 p-4 text-red-900 shadow-sm">
+        <div class="flex items-start gap-3">
+          <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-600 text-white font-extrabold text-sm">!</span>
+          <div>
+            <h4 class="text-sm font-extrabold">Chưa thể nộp bài!</h4>
+            <p id="validation-msg" class="mt-1 text-sm font-medium"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graded Result Summary -->
+      <div id="result-summary" class="hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-lg"></div>
+
+      <!-- A4 Printed PDF Sheet: PART 1 & PART 2 -->
+      <article class="exam-paper rounded-2xl overflow-hidden max-w-4xl mx-auto">
+        <div class="relative bg-gradient-to-r from-red-700 via-rose-600 to-red-700 h-14 sm:h-16 flex items-center justify-center">
+          <div class="bg-indigo-900 text-white px-8 py-2 rounded-b-xl shadow-lg border-x-2 border-b-2 border-white/30">
+            <span id="pdf-test-badge" class="text-xl sm:text-2xl font-extrabold tracking-wide">Test 1</span>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-8 space-y-8">
+          <!-- PART 1 -->
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="bg-rose-600 text-white px-3 py-1 rounded text-xs font-extrabold uppercase">PAPER 1 • READING &amp; WRITING</span>
+              <span class="bg-indigo-800 text-white px-3 py-1 rounded text-xs font-bold uppercase">PART 1</span>
+              <span class="bg-rose-600 text-white px-3 py-1 rounded text-xs font-bold">Questions 1–5</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 italic">
+              Look at the text in each question. What does it say? Mark the correct letter <strong>A</strong>, <strong>B</strong> or <strong>C</strong>.
+            </p>
+            <div id="part1-container" class="divide-y divide-slate-200"></div>
+          </div>
+
+          <!-- PART 2 -->
+          <div class="pt-6 border-t-2 border-dashed border-slate-300 space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="bg-indigo-800 text-white px-3 py-1 rounded text-xs font-bold uppercase">PART 2</span>
+              <span class="bg-violet-700 text-white px-3 py-1 rounded text-xs font-bold">Questions 6–10</span>
+            </div>
+            <p id="part2-instruction" class="text-xs sm:text-sm text-slate-600 italic"></p>
+            <div id="part2-people" class="space-y-3"></div>
+            <div class="pt-4 border-t-2 border-slate-800">
+              <h4 class="mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-700">A – H Descriptions</h4>
+              <div id="part2-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-400">
+            <span class="font-semibold italic">PET Practice Tests 1–6 (Form sách gốc)</span>
+            <span id="pdf-footer-label" class="font-bold text-slate-600">B1 Preliminary (PET)</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bottom Submit Bar -->
+      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <button id="btn-submit-bottom" type="button" onclick="submitExam()" class="w-full sm:w-auto rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-8 py-3 text-sm font-extrabold text-white shadow-md transition">
+          Nộp bài &amp; Chấm điểm
+        </button>
+        <button type="button" onclick="resetCurrentExam()" class="w-full sm:w-auto rounded-2xl bg-slate-100 hover:bg-slate-200 px-6 py-3 text-sm font-bold text-slate-700 transition">
+          Làm lại bài này
+        </button>
+        <button type="button" onclick="goToHub()" class="w-full sm:w-auto rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 px-6 py-3 text-sm font-bold text-slate-700 transition">
+          Về Sảnh chính 6 Test
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ADMIN PANEL ==================== -->
+    <section id="view-admin" class="hidden space-y-6 pb-16">
+      <!-- Admin Top Bar -->
+      <div class="rounded-3xl bg-slate-900 p-5 sm:p-6 text-white shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-400/40 px-3 py-0.5 text-xs font-bold text-amber-300">
+            🛡️ Chế độ Quản trị viên (Admin)
+          </span>
+          <h2 class="mt-2 text-2xl font-extrabold">Bảng điều khiển hệ thống</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Cập nhật danh sách sinh viên và chỉnh sửa đáp án / giải thích trực tiếp (tự động áp dụng khi chấm điểm).
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exitAdminToUser()" class="rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition">
+            ← Về giao diện Sinh viên
+          </button>
+          <button type="button" onclick="logoutAdmin()" class="rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition">
+            Đăng xuất Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-300 pb-3 items-center justify-between">
+        <div class="flex flex-wrap gap-2">
+          <button id="tab-btn-users" type="button" onclick="switchAdminTab('users')" class="px-5 py-2.5 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white shadow-sm transition">
+            👥 Quản lý Người dùng (Sinh viên)
+          </button>
+          <button id="tab-btn-answers" type="button" onclick="switchAdminTab('answers')" class="px-5 py-2.5 rounded-2xl text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
+            🔑 Quản lý Đáp án &amp; Giải thích
+          </button>
+          <button id="tab-btn-firebase" type="button" onclick="switchAdminTab('firebase')" class="px-5 py-2.5 rounded-2xl text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
+            🔥 Đồng bộ Firebase
+          </button>
+        </div>
+        <span id="firebase-status-badge" class="rounded-full bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1 text-xs font-extrabold">
+          ● Local (chưa kết nối Firebase)
+        </span>
+      </div>
+
+      <!-- TAB 1: USERS MANAGEMENT -->
+      <div id="admin-tab-users" class="space-y-5">
+        <div class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="text-base font-extrabold text-slate-900 mb-3">Thêm sinh viên mới</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="admin-new-mssv" type="text" placeholder="MSSV (vd: 2409022099)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold uppercase outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+            <input id="admin-new-name" type="text" placeholder="Họ và tên sinh viên" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm sm:col-span-2 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+            <div class="flex gap-2">
+              <input id="admin-new-class" type="text" placeholder="Lớp (18DDC)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm uppercase outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+              <button type="button" onclick="adminAddStudent()" class="shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2.5 shadow-sm transition">
+                + Thêm
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Danh sách sinh viên &amp; Tiến độ làm bài</h3>
+            <span id="admin-student-count" class="rounded-full bg-indigo-100 text-indigo-800 px-3 py-1 text-xs font-extrabold">0 SV</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                  <th class="px-4 py-3 font-bold">MSSV</th>
+                  <th class="px-4 py-3 font-bold">Họ và tên</th>
+                  <th class="px-4 py-3 font-bold">Lớp</th>
+                  <th class="px-4 py-3 font-bold text-center">Đã làm</th>
+                  <th class="px-4 py-3 font-bold">Điểm cao nhất các Test</th>
+                  <th class="px-4 py-3 font-bold text-right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ANSWERS & EXPLANATIONS MANAGEMENT -->
+      <div id="admin-tab-answers" class="hidden space-y-5">
+        <div class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="admin-test-select" class="text-sm font-extrabold text-slate-800">Chọn bài Test cần sửa đáp án:</label>
+            <select id="admin-test-select" onchange="renderAdminAnswersEditor()" class="px-4 py-2.5 rounded-xl border-2 border-indigo-200 bg-indigo-50 text-indigo-900 font-extrabold text-sm outline-none focus:border-indigo-500">
+              <option value="1">Test 1 (Dữ liệu gốc PDF)</option>
+              <option value="2">Test 2</option>
+              <option value="3">Test 3</option>
+              <option value="4">Test 4</option>
+              <option value="5">Test 5</option>
+              <option value="6">Test 6</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="resetTestOverrides()" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 transition">
+              Khôi phục mặc định
+            </button>
+            <button type="button" onclick="saveAdminAnswers()" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition">
+              💾 Lưu đáp án
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-answers-list" class="space-y-3"></div>
+      </div>
+
+      <!-- TAB 3: FIREBASE FIRESTORE SYNC -->
+      <div id="admin-tab-firebase" class="hidden space-y-5">
+        <div class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Đồng bộ Realtime bằng Firebase Firestore</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Khi kết nối, mọi thay đổi về <strong>Danh sách MSSV</strong>, <strong>Điểm số</strong> và <strong>Đáp án Admin</strong> sẽ tự động đồng bộ tức thì giữa máy Admin và điện thoại sinh viên (collection <code>pet_b1_app</code>, document <code>shared_state</code>).
+            </p>
+          </div>
+          <div>
+            <label for="firebase-config-input" class="block text-xs font-extrabold text-slate-700 uppercase tracking-wide mb-1.5">Dán JSON cấu hình <code>firebaseConfig</code></label>
+            <textarea id="firebase-config-input" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 font-mono text-xs sm:text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"></textarea>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveAndConnectFirebase()" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold px-5 py-2.5 shadow-sm transition">
+              🔥 Lưu &amp; Kết nối Firestore
+            </button>
+            <button type="button" onclick="pushLocalToFirestore()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-4 py-2.5 shadow-sm transition">
+              ⬆️ Đẩy dữ liệu hiện tại lên Cloud
+            </button>
+            <button type="button" onclick="disconnectFirebase()" class="rounded-xl border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 text-slate-700 text-sm font-bold px-4 py-2.5 transition">
+              Ngắt kết nối
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: TEST DETAIL POP-UP ==================== -->
+  <div id="test-modal" class="hidden fixed inset-0 z-40 items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700">Tiến độ chi tiết</span>
+          <h3 id="modal-test-title" class="mt-2 text-2xl font-extrabold text-slate-900">Test 1</h3>
+        </div>
+        <button type="button" onclick="closeTestModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div class="mt-5 space-y-2.5">
+        <div class="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 border border-slate-100">
+          <span class="text-sm font-semibold text-slate-700">Reading Part 1 (Q1–5)</span>
+          <span id="modal-p1" class="text-sm font-extrabold text-indigo-700">Chưa làm</span>
+        </div>
+        <div class="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 border border-slate-100">
+          <span class="text-sm font-semibold text-slate-700">Reading Part 2 (Q6–10)</span>
+          <span id="modal-p2" class="text-sm font-extrabold text-violet-700">Chưa làm</span>
+        </div>
+        <div class="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 border border-slate-100 opacity-75">
+          <span class="text-sm font-semibold text-slate-600">Listening</span>
+          <span class="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Đang cập nhật</span>
+        </div>
+        <div class="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3 border border-slate-100 opacity-75">
+          <span class="text-sm font-semibold text-slate-600">Writing</span>
+          <span class="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Đang cập nhật</span>
+        </div>
+      </div>
+
+      <div class="mt-5 grid grid-cols-2 gap-3 text-center">
+        <div class="rounded-2xl bg-indigo-50 p-3">
+          <p class="text-xs font-medium text-indigo-600">Điểm cao nhất</p>
+          <p id="modal-best" class="text-xl font-extrabold text-indigo-900">--/10</p>
+        </div>
+        <div class="rounded-2xl bg-slate-50 p-3 border border-slate-100">
+          <p class="text-xs font-medium text-slate-500">Tổng lượt làm</p>
+          <p id="modal-attempts" class="text-xl font-extrabold text-slate-800">0</p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex gap-3">
+        <button type="button" onclick="closeTestModal()" class="flex-1 rounded-2xl border border-slate-200 bg-white py-3 text-sm font-bold text-slate-600 hover:bg-slate-50">
+          Đóng
+        </button>
+        <button type="button" onclick="startSelectedTest()" class="flex-[1.6] rounded-2xl bg-indigo-600 hover:bg-indigo-700 py-3 text-sm font-extrabold text-white shadow-lg">
+          Bắt đầu làm bài →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN LOGIN (PIN) ==================== -->
+  <div id="admin-login-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+      <div class="px-6 py-5 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Đăng nhập Quản trị (Admin)</h3>
+          <p class="text-xs text-slate-300 mt-0.5">Mã PIN mặc định: <code class="bg-white/15 px-1.5 py-0.5 rounded font-bold text-amber-300">admin123</code></p>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Nhập mật khẩu / PIN Admin</label>
+          <input
+            id="admin-pin-input"
+            type="password"
+            placeholder="Nhập admin123"
+            onkeydown="if(event.key==='Enter') submitAdminLogin()"
+            class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-slate-900 outline-none text-sm font-semibold"
+          />
+          <p id="admin-pin-error" class="hidden mt-2 text-xs font-bold text-rose-600">Sai mật khẩu Admin! Vui lòng nhập: admin123</p>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeAdminLoginModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50">
+            Hủy
+          </button>
+          <button type="button" onclick="submitAdminLogin()" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-bold text-white shadow">
+            Đăng nhập
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_STUDENTS = 'pet_b1_students_v4';
+    const STORAGE_PROGRESS = 'pet_b1_progress_v4';
+    const STORAGE_OVERRIDES = 'pet_b1_answer_overrides_v4';
+    const ADMIN_PIN = 'admin123';
+
+    const DEFAULT_STUDENTS = [
+      { mssv: '2409022016', name: 'Nguyễn Thái Bình', className: '18DDC' },
+      { mssv: 'SV001', name: 'Lê Thị Xuân Kiều', className: '18DDC' },
+      { mssv: 'SV002', name: 'Nguyễn Hà Xuân Mai', className: '18DDC' },
+      { mssv: 'SV003', name: 'Trần Minh Quân', className: '18DDC' }
+    ];
+
+    /**
+     * Dữ liệu 100% NGUYÊN VĂN cho Test 1 từ PET_Practice_Tests_1-6_2.pdf
+     * và khung placeholder cho Test 2–6 để Admin có thể quản lý/cập nhật đáp án.
+     */
+    const TESTS_DATA = [
+      {
+        id: 1,
+        title: 'Test 1',
+        subtitle: 'Reading Part 1 & Part 2 (TV Programmes) • Gốc PDF',
+        part1: [
+          {
+            q: 1, style: 'navy',
+            text: 'Do not lean out\nof the train\nwindow',
+            options: {
+              A: 'You must not open the window.',
+              B: 'The windows do not open.',
+              C: 'You must not put your head out of the window.'
+            },
+            answer: 'C',
+            explain: 'Không được thò đầu ra ngoài cửa sổ tàu.'
+          },
+          {
+            q: 2, style: 'red',
+            text: 'Smoking is only allowed\nin the smoking areas.',
+            options: {
+              A: 'You are not allowed to smoke anywhere in the building.',
+              B: 'There are certain places where you can smoke.',
+              C: 'You must smoke if you are in this area.'
+            },
+            answer: 'B',
+            explain: 'Chỉ được phép hút thuốc ở những khu vực quy định.'
+          },
+          {
+            q: 3, style: 'email',
+            text: "E-mail\nTo: Ben\nFrom: Mark\nThe tennis match will be cancelled if it is raining and we'll go to the cinema instead.",
+            options: {
+              A: 'They are not going to play tennis.',
+              B: 'They will go to the cinema.',
+              C: 'They may not play tennis.'
+            },
+            answer: 'C',
+            explain: 'Trận tennis có thể bị hủy nếu trời mưa, nên họ có thể không chơi.'
+          },
+          {
+            q: 4, style: 'red',
+            text: 'Do not open the door\nuntil the red light\nhas gone off and the\ngreen light comes on',
+            options: {
+              A: 'Wait for the green light before opening the door.',
+              B: 'Turn off the red light when you open the door.',
+              C: 'Do not open the door when the green light is on.'
+            },
+            answer: 'A',
+            explain: 'Chờ đèn đỏ tắt và đèn xanh bật sáng rồi mới mở cửa.'
+          },
+          {
+            q: 5, style: 'note',
+            text: "Message\nTo: Anne\nFrom: Julie\nAnne, your doctor's appointment is at two o'clock on Monday instead of three o'clock on Tuesday",
+            options: {
+              A: "Anne's appointment will be a day later.",
+              B: "Anne's appointment will no longer be on Tuesday.",
+              C: "Anne's appointment will be an hour later."
+            },
+            answer: 'B',
+            explain: 'Lịch hẹn chuyển sang thứ Hai, không còn vào thứ Ba nữa.'
+          }
+        ],
+        part2: {
+          instruction: 'These people (6-10) want to stay home and watch TV tonight. Below there are some TV programme reviews (A-H). Decide which programme (letters A-H) would be the most suitable for each person (numbers 6-10).',
+          people: [
+            {
+              q: 6, name: 'Brian',
+              desc: "Brian likes watersports very much. He would like to go sailing next summer with his friends. He works in a shop and doesn't have much money.",
+              answer: 'C',
+              explain: 'C (Summer Holidays) giới thiệu kỳ nghỉ chèo thuyền giá rẻ (cheap sailing holidays).'
+            },
+            {
+              q: 7, name: 'Sally',
+              desc: 'Sally is a very romantic person. She likes watching programmes about real people and their lives. She is particularly interested in programmes about people who have coped with problems in their life.',
+              answer: 'H',
+              explain: 'H (Born to Run) là câu chuyện có thật về nghị lực vượt khó và kết thúc có hậu lãng mạn.'
+            },
+            {
+              q: 8, name: 'Dave',
+              desc: 'Dave is a geography teacher in a secondary school in Liverpool. He likes programmes about travel and the environment in general. He is also very interested in wildlife.',
+              answer: 'A',
+              explain: 'A (The World Around Us) nói về Ai Cập, sông Nile, động vật và thực vật sa mạc.'
+            },
+            {
+              q: 9, name: 'Jane',
+              desc: 'Jane is a very artistic person. She enjoys making things and painting in her free time. She enjoys visiting art galleries and museums.',
+              answer: 'F',
+              explain: 'F (The Creative Mind) nói về các chủ đề nghệ thuật, phòng trưng bày và bảo tàng.'
+            },
+            {
+              q: 10, name: 'Simon',
+              desc: 'Simon works in a bank and is very interested in finance and politics. He likes to read the newspaper every day and to be aware of what is going on in the world.',
+              answer: 'B',
+              explain: 'B (Speak Up) bàn luận các sự kiện thời sự, chính phủ và chính trị trong và ngoài nước.'
+            }
+          ],
+          options: {
+            A: { title: 'The World Around Us', text: 'A fascinating study of the ancient Egyptian pyramids and the area around the River Nile in Egypt. The scenery is beautiful and the filming of this documentary is a work of art as it is so thoughtfully done. As well as the obvious camels, there are also many interesting images of other desert animals and plant life.' },
+            B: { title: 'Speak Up', text: 'Well-known personalities discuss the main stories of the day. What is going on in the government and who is attacking who in the political parties. Always a lively programme as events, both at home and abroad, are debated with great enthusiasm.' },
+            C: { title: 'Summer Holidays', text: "A practical and honest account of some of the summer holidays that are on offer this year. Tonight's programme features a weekend in Disneyland in Paris, cheap sailing holidays in the Mediterranean and a shopping and sightseeing trip to New York." },
+            D: { title: 'Cooking for special occasions', text: "The fun cookery programme that offers lots of exciting ideas from children's birthday parties to that frightening dinner for the boss and his wife. Easy-to-follow step-by-step instructions and many useful tips on how to make your dinner party a little bit special." },
+            E: { title: 'The weather programme', text: 'All your weather forecasts in one programme. Featuring local, national and international weather news, this is a handy programme for anyone who is about to travel or go on holiday.' },
+            F: { title: 'The Creative Mind', text: 'One of the most popular programmes on TV at the moment, The Creative Mind explores different artistic themes from exhibition reviews, information about major and smaller galleries and museums, and interviews with artists, writers, actors and musicians.' },
+            G: { title: 'Death in Paris', text: "A fast, violent film about the Mafia in Paris. Although there are some good actors in this film, the story isn't very exciting or interesting and it is often hard to understand what is going on." },
+            H: { title: 'Born to Run', text: 'An interesting story of a young man with learning difficulties who overcame the problems in his life, through his great talent for athletics. This is a true story of how one person made the most of their life and also helped many other people with similar problems. The happy ending will appeal to all those romantics out there.' }
+          }
+        }
+      },
+      {
+        id: 2, title: 'Test 2', subtitle: 'Reading Part 1 & Part 2 (College Courses) • Placeholder',
+        part1: [
+          { q: 1, style: 'note', text: '[Placeholder Test 2 - Q1] Text message content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 2 - Q1 (Admin có thể chỉnh sửa).' },
+          { q: 2, style: 'navy', text: '[Placeholder Test 2 - Q2] Notice content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'C', explain: 'Đáp án mẫu Test 2 - Q2.' },
+          { q: 3, style: 'red', text: '[Placeholder Test 2 - Q3] Warning content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'C', explain: 'Đáp án mẫu Test 2 - Q3.' },
+          { q: 4, style: 'navy', text: '[Placeholder Test 2 - Q4] Sign content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 2 - Q4.' },
+          { q: 5, style: 'email', text: '[Placeholder Test 2 - Q5] Email content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'A', explain: 'Đáp án mẫu Test 2 - Q5.' }
+        ],
+        part2: {
+          instruction: '[Placeholder Test 2] Match each person (6–10) with the best college course (A–H).',
+          people: [
+            { q: 6, name: 'Person 6', desc: 'Placeholder requirement for question 6.', answer: 'G', explain: 'Đáp án mẫu Test 2 - Q6.' },
+            { q: 7, name: 'Person 7', desc: 'Placeholder requirement for question 7.', answer: 'D', explain: 'Đáp án mẫu Test 2 - Q7.' },
+            { q: 8, name: 'Person 8', desc: 'Placeholder requirement for question 8.', answer: 'B', explain: 'Đáp án mẫu Test 2 - Q8.' },
+            { q: 9, name: 'Person 9', desc: 'Placeholder requirement for question 9.', answer: 'E', explain: 'Đáp án mẫu Test 2 - Q9.' },
+            { q: 10, name: 'Person 10', desc: 'Placeholder requirement for question 10.', answer: 'C', explain: 'Đáp án mẫu Test 2 - Q10.' }
+          ],
+          options: {
+            A: { title: 'Course A', text: 'Placeholder description A.' }, B: { title: 'Course B', text: 'Placeholder description B.' },
+            C: { title: 'Course C', text: 'Placeholder description C.' }, D: { title: 'Course D', text: 'Placeholder description D.' },
+            E: { title: 'Course E', text: 'Placeholder description E.' }, F: { title: 'Course F', text: 'Placeholder description F.' },
+            G: { title: 'Course G', text: 'Placeholder description G.' }, H: { title: 'Course H', text: 'Placeholder description H.' }
+          }
+        }
+      },
+      {
+        id: 3, title: 'Test 3', subtitle: 'Reading Part 1 & Part 2 (Hotels) • Placeholder',
+        part1: [
+          { q: 1, style: 'note', text: '[Placeholder Test 3 - Q1] Note content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'C', explain: 'Đáp án mẫu Test 3 - Q1.' },
+          { q: 2, style: 'email', text: '[Placeholder Test 3 - Q2] Email content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'C', explain: 'Đáp án mẫu Test 3 - Q2.' },
+          { q: 3, style: 'navy', text: '[Placeholder Test 3 - Q3] Sign content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 3 - Q3.' },
+          { q: 4, style: 'label', text: '[Placeholder Test 3 - Q4] Label content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'A', explain: 'Đáp án mẫu Test 3 - Q4.' },
+          { q: 5, style: 'red', text: '[Placeholder Test 3 - Q5] Notice content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 3 - Q5.' }
+        ],
+        part2: {
+          instruction: '[Placeholder Test 3] Match each person (6–10) with the best hotel (A–H).',
+          people: [
+            { q: 6, name: 'Person 6', desc: 'Placeholder requirement for question 6.', answer: 'B', explain: 'Đáp án mẫu Test 3 - Q6.' },
+            { q: 7, name: 'Person 7', desc: 'Placeholder requirement for question 7.', answer: 'D', explain: 'Đáp án mẫu Test 3 - Q7.' },
+            { q: 8, name: 'Person 8', desc: 'Placeholder requirement for question 8.', answer: 'G', explain: 'Đáp án mẫu Test 3 - Q8.' },
+            { q: 9, name: 'Person 9', desc: 'Placeholder requirement for question 9.', answer: 'A', explain: 'Đáp án mẫu Test 3 - Q9.' },
+            { q: 10, name: 'Person 10', desc: 'Placeholder requirement for question 10.', answer: 'E', explain: 'Đáp án mẫu Test 3 - Q10.' }
+          ],
+          options: {
+            A: { title: 'Hotel A', text: 'Placeholder description A.' }, B: { title: 'Hotel B', text: 'Placeholder description B.' },
+            C: { title: 'Hotel C', text: 'Placeholder description C.' }, D: { title: 'Hotel D', text: 'Placeholder description D.' },
+            E: { title: 'Hotel E', text: 'Placeholder description E.' }, F: { title: 'Hotel F', text: 'Placeholder description F.' },
+            G: { title: 'Hotel G', text: 'Placeholder description G.' }, H: { title: 'Hotel H', text: 'Placeholder description H.' }
+          }
+        }
+      },
+      {
+        id: 4, title: 'Test 4', subtitle: 'Reading Part 1 & Part 2 (Films) • Placeholder',
+        part1: [
+          { q: 1, style: 'navy', text: '[Placeholder Test 4 - Q1] Sign content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 4 - Q1.' },
+          { q: 2, style: 'note', text: '[Placeholder Test 4 - Q2] Postcard content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'A', explain: 'Đáp án mẫu Test 4 - Q2.' },
+          { q: 3, style: 'email', text: '[Placeholder Test 4 - Q3] Email content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'C', explain: 'Đáp án mẫu Test 4 - Q3.' },
+          { q: 4, style: 'red', text: '[Placeholder Test 4 - Q4] Warning content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 4 - Q4.' },
+          { q: 5, style: 'note', text: '[Placeholder Test 4 - Q5] Note content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'C', explain: 'Đáp án mẫu Test 4 - Q5.' }
+        ],
+        part2: {
+          instruction: '[Placeholder Test 4] Match each person (6–10) with the best film (A–H).',
+          people: [
+            { q: 6, name: 'Person 6', desc: 'Placeholder requirement for question 6.', answer: 'C', explain: 'Đáp án mẫu Test 4 - Q6.' },
+            { q: 7, name: 'Person 7', desc: 'Placeholder requirement for question 7.', answer: 'E', explain: 'Đáp án mẫu Test 4 - Q7.' },
+            { q: 8, name: 'Person 8', desc: 'Placeholder requirement for question 8.', answer: 'B', explain: 'Đáp án mẫu Test 4 - Q8.' },
+            { q: 9, name: 'Person 9', desc: 'Placeholder requirement for question 9.', answer: 'A', explain: 'Đáp án mẫu Test 4 - Q9.' },
+            { q: 10, name: 'Person 10', desc: 'Placeholder requirement for question 10.', answer: 'G', explain: 'Đáp án mẫu Test 4 - Q10.' }
+          ],
+          options: {
+            A: { title: 'Film A', text: 'Placeholder description A.' }, B: { title: 'Film B', text: 'Placeholder description B.' },
+            C: { title: 'Film C', text: 'Placeholder description C.' }, D: { title: 'Film D', text: 'Placeholder description D.' },
+            E: { title: 'Film E', text: 'Placeholder description E.' }, F: { title: 'Film F', text: 'Placeholder description F.' },
+            G: { title: 'Film G', text: 'Placeholder description G.' }, H: { title: 'Film H', text: 'Placeholder description H.' }
+          }
+        }
+      },
+      {
+        id: 5, title: 'Test 5', subtitle: 'Reading Part 1 & Part 2 (Greek Resorts) • Placeholder',
+        part1: [
+          { q: 1, style: 'label', text: '[Placeholder Test 5 - Q1] Label content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'A', explain: 'Đáp án mẫu Test 5 - Q1.' },
+          { q: 2, style: 'red', text: '[Placeholder Test 5 - Q2] Sign content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 5 - Q2.' },
+          { q: 3, style: 'red', text: '[Placeholder Test 5 - Q3] Warning content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 5 - Q3.' },
+          { q: 4, style: 'email', text: '[Placeholder Test 5 - Q4] Email content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'C', explain: 'Đáp án mẫu Test 5 - Q4.' },
+          { q: 5, style: 'note', text: '[Placeholder Test 5 - Q5] Note content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'A', explain: 'Đáp án mẫu Test 5 - Q5.' }
+        ],
+        part2: {
+          instruction: '[Placeholder Test 5] Match each person (6–10) with the best resort (A–H).',
+          people: [
+            { q: 6, name: 'Person 6', desc: 'Placeholder requirement for question 6.', answer: 'D', explain: 'Đáp án mẫu Test 5 - Q6.' },
+            { q: 7, name: 'Person 7', desc: 'Placeholder requirement for question 7.', answer: 'B', explain: 'Đáp án mẫu Test 5 - Q7.' },
+            { q: 8, name: 'Person 8', desc: 'Placeholder requirement for question 8.', answer: 'H', explain: 'Đáp án mẫu Test 5 - Q8.' },
+            { q: 9, name: 'Person 9', desc: 'Placeholder requirement for question 9.', answer: 'E', explain: 'Đáp án mẫu Test 5 - Q9.' },
+            { q: 10, name: 'Person 10', desc: 'Placeholder requirement for question 10.', answer: 'G', explain: 'Đáp án mẫu Test 5 - Q10.' }
+          ],
+          options: {
+            A: { title: 'Resort A', text: 'Placeholder description A.' }, B: { title: 'Resort B', text: 'Placeholder description B.' },
+            C: { title: 'Resort C', text: 'Placeholder description C.' }, D: { title: 'Resort D', text: 'Placeholder description D.' },
+            E: { title: 'Resort E', text: 'Placeholder description E.' }, F: { title: 'Resort F', text: 'Placeholder description F.' },
+            G: { title: 'Resort G', text: 'Placeholder description G.' }, H: { title: 'Resort H', text: 'Placeholder description H.' }
+          }
+        }
+      },
+      {
+        id: 6, title: 'Test 6', subtitle: 'Reading Part 1 & Part 2 (Books) • Placeholder',
+        part1: [
+          { q: 1, style: 'email', text: '[Placeholder Test 6 - Q1] Email content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 6 - Q1.' },
+          { q: 2, style: 'navy', text: '[Placeholder Test 6 - Q2] Notice content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 6 - Q2.' },
+          { q: 3, style: 'red', text: '[Placeholder Test 6 - Q3] Sign content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'A', explain: 'Đáp án mẫu Test 6 - Q3.' },
+          { q: 4, style: 'navy', text: '[Placeholder Test 6 - Q4] Notice content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'B', explain: 'Đáp án mẫu Test 6 - Q4.' },
+          { q: 5, style: 'note', text: '[Placeholder Test 6 - Q5] Note content.', options: { A: 'Option A', B: 'Option B', C: 'Option C' }, answer: 'C', explain: 'Đáp án mẫu Test 6 - Q5.' }
+        ],
+        part2: {
+          instruction: '[Placeholder Test 6] Match each person (6–10) with the best book (A–H).',
+          people: [
+            { q: 6, name: 'Person 6', desc: 'Placeholder requirement for question 6.', answer: 'C', explain: 'Đáp án mẫu Test 6 - Q6.' },
+            { q: 7, name: 'Person 7', desc: 'Placeholder requirement for question 7.', answer: 'B', explain: 'Đáp án mẫu Test 6 - Q7.' },
+            { q: 8, name: 'Person 8', desc: 'Placeholder requirement for question 8.', answer: 'G', explain: 'Đáp án mẫu Test 6 - Q8.' },
+            { q: 9, name: 'Person 9', desc: 'Placeholder requirement for question 9.', answer: 'A', explain: 'Đáp án mẫu Test 6 - Q9.' },
+            { q: 10, name: 'Person 10', desc: 'Placeholder requirement for question 10.', answer: 'D', explain: 'Đáp án mẫu Test 6 - Q10.' }
+          ],
+          options: {
+            A: { title: 'Book A', text: 'Placeholder description A.' }, B: { title: 'Book B', text: 'Placeholder description B.' },
+            C: { title: 'Book C', text: 'Placeholder description C.' }, D: { title: 'Book D', text: 'Placeholder description D.' },
+            E: { title: 'Book E', text: 'Placeholder description E.' }, F: { title: 'Book F', text: 'Placeholder description F.' },
+            G: { title: 'Book G', text: 'Placeholder description G.' }, H: { title: 'Book H', text: 'Placeholder description H.' }
+          }
+        }
+      }
+    ];
+
+    let students = [];
+    let progress = {};
+    let answerOverrides = {};
+    let currentUser = null;
+    let isAdminLoggedIn = false;
+    let selectedModalTestId = null;
+    let currentTest = null;
+    let userAnswers = {};
+    let isSubmitted = false;
+
+    function loadData() {
+      try { students = JSON.parse(localStorage.getItem(STORAGE_STUDENTS)) || [...DEFAULT_STUDENTS]; } catch { students = [...DEFAULT_STUDENTS]; }
+      try { progress = JSON.parse(localStorage.getItem(STORAGE_PROGRESS)) || {}; } catch { progress = {}; }
+      try { answerOverrides = JSON.parse(localStorage.getItem(STORAGE_OVERRIDES)) || {}; } catch { answerOverrides = {}; }
+    }
+    function saveStudents() { localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(students)); syncToFirestore({ students }); }
+    function saveProgress() { localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(progress)); syncToFirestore({ progress }); }
+    function saveOverrides() { localStorage.setItem(STORAGE_OVERRIDES, JSON.stringify(answerOverrides)); syncToFirestore({ answerOverrides }); }
+
+    /* ==================== FIREBASE FIRESTORE REALTIME SYNC ==================== */
+    const STORAGE_FIREBASE_CFG = 'pet_b1_firebase_cfg_v1';
+    const FS_COLLECTION = 'pet_b1_app';
+    const FS_DOC = 'shared_state';
+    let fbDb = null;
+    let fbUnsub = null;
+
+    function updateFirebaseBadge(state, text) {
+      const b = document.getElementById('firebase-status-badge');
+      if (!b) return;
+      b.textContent = text;
+      if (state === 'connected') {
+        b.className = 'rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1 text-xs font-extrabold';
+      } else if (state === 'error') {
+        b.className = 'rounded-full bg-rose-100 text-rose-800 border border-rose-300 px-3 py-1 text-xs font-extrabold';
+      } else {
+        b.className = 'rounded-full bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1 text-xs font-extrabold';
+      }
+    }
+
+    function connectFirebase(cfg) {
+      try {
+        if (!window.firebase) {
+          updateFirebaseBadge('error', '● Thiếu Firebase SDK');
+          return false;
+        }
+        if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        fbDb = firebase.firestore();
+        updateFirebaseBadge('connected', '● Đã kết nối Firestore Realtime');
+
+        fbUnsub = fbDb.collection(FS_COLLECTION).doc(FS_DOC).onSnapshot(doc => {
+          if (!doc.exists) return;
+          const d = doc.data() || {};
+          if (Array.isArray(d.students) && d.students.length) {
+            students = d.students;
+            localStorage.setItem(STORAGE_STUDENTS, JSON.stringify(students));
+          }
+          if (d.progress && typeof d.progress === 'object') {
+            progress = d.progress;
+            localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(progress));
+          }
+          if (d.answerOverrides && typeof d.answerOverrides === 'object') {
+            answerOverrides = d.answerOverrides;
+            localStorage.setItem(STORAGE_OVERRIDES, JSON.stringify(answerOverrides));
+          }
+          renderQuickChips();
+          handleMssvLookup();
+          if (isAdminLoggedIn) {
+            if (!document.getElementById('admin-tab-users').classList.contains('hidden')) renderAdminUsersTable();
+            if (!document.getElementById('admin-tab-answers').classList.contains('hidden')) renderAdminAnswersEditor();
+          }
+        }, err => {
+          console.error('Firestore listen error:', err);
+          updateFirebaseBadge('error', '● Lỗi quyền đọc Firestore');
+        });
+        return true;
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        updateFirebaseBadge('error', '● Cấu hình Firebase lỗi');
+        return false;
+      }
+    }
+
+    function syncToFirestore(partial) {
+      if (!fbDb) return;
+      fbDb.collection(FS_COLLECTION).doc(FS_DOC).set({
+        ...partial,
+        updatedAt: new Date().toISOString()
+      }, { merge: true }).catch(err => {
+        console.error('Firestore write error:', err);
+        showToast('Không ghi được lên Firestore (kiểm tra Rules)!', 'error');
+      });
+    }
+
+    function saveAndConnectFirebase() {
+      const raw = document.getElementById('firebase-config-input').value.trim();
+      if (!raw) return showToast('Vui lòng dán JSON firebaseConfig!', 'error');
+      let cfg;
+      try { cfg = JSON.parse(raw); } catch { return showToast('JSON firebaseConfig không hợp lệ!', 'error'); }
+      if (!cfg.projectId || !cfg.apiKey) return showToast('Thiếu apiKey hoặc projectId!', 'error');
+      localStorage.setItem(STORAGE_FIREBASE_CFG, JSON.stringify(cfg));
+      if (connectFirebase(cfg)) {
+        showToast('Đã kết nối Firebase Firestore Realtime!', 'success');
+      }
+    }
+
+    function pushLocalToFirestore() {
+      if (!fbDb) return showToast('Hãy kết nối Firebase Firestore trước!', 'error');
+      fbDb.collection(FS_COLLECTION).doc(FS_DOC).set({
+        students,
+        progress,
+        answerOverrides,
+        updatedAt: new Date().toISOString()
+      }, { merge: true })
+        .then(() => showToast('Đã đẩy toàn bộ dữ liệu lên Firestore!', 'success'))
+        .catch(() => showToast('Lỗi đẩy dữ liệu lên Firestore!', 'error'));
+    }
+
+    function disconnectFirebase() {
+      if (fbUnsub) { fbUnsub(); fbUnsub = null; }
+      fbDb = null;
+      localStorage.removeItem(STORAGE_FIREBASE_CFG);
+      updateFirebaseBadge('local', '● Local (chưa kết nối Firebase)');
+      showToast('Đã ngắt kết nối Firebase.', 'info');
+    }
+
+    function initSavedFirebase() {
+      const raw = localStorage.getItem(STORAGE_FIREBASE_CFG);
+      if (!raw) return;
+      try {
+        const cfg = JSON.parse(raw);
+        const inp = document.getElementById('firebase-config-input');
+        if (inp) inp.value = JSON.stringify(cfg, null, 2);
+        connectFirebase(cfg);
+      } catch { /* ignore */ }
+    }
+
+    /**
+     * Lấy đáp án & giải thích hiệu lực mới nhất (ưu tiên dữ liệu Admin đã sửa)
+     */
+    function getEffectiveKey(testId, q) {
+      const test = TESTS_DATA.find(t => t.id === testId);
+      let baseItem = q <= 5
+        ? test.part1.find(i => i.q === q)
+        : test.part2.people.find(i => i.q === q);
+      const ov = answerOverrides[testId] && answerOverrides[testId][q];
+      return {
+        answer: (ov && ov.answer) ? ov.answer : baseItem.answer,
+        explain: (ov && typeof ov.explain === 'string') ? ov.explain : baseItem.explain
+      };
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold ${cls}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function showView(id) {
+      ['view-login', 'view-hub', 'view-exam', 'view-admin'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleLogoClick() {
+      if (isAdminLoggedIn && !document.getElementById('view-admin').classList.contains('hidden')) return;
+      if (currentUser) goToHub(); else showView('view-login');
+    }
+
+    /* ==================== USER LOGIN ==================== */
+    function renderQuickChips() {
+      const list = document.getElementById('sample-mssv-list');
+      list.innerHTML = '';
+      students.slice(0, 8).forEach(s => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200 text-xs font-semibold transition';
+        b.textContent = s.mssv;
+        b.onclick = () => { document.getElementById('mssv-input').value = s.mssv; handleMssvLookup(); };
+        list.appendChild(b);
+      });
+    }
+
+    function handleMssvLookup() {
+      const val = document.getElementById('mssv-input').value.trim().toUpperCase();
+      const found = students.find(s => s.mssv.toUpperCase() === val);
+      const box = document.getElementById('lookup-feedback');
+      const btn = document.getElementById('btn-login');
+      if (found) {
+        box.innerHTML = `<div class="w-full rounded-2xl bg-emerald-50 border border-emerald-300 px-4 py-3 flex items-center gap-3">
+          <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
+          <div><p class="text-sm font-extrabold text-emerald-900">${found.name} - Lớp ${found.className}</p><p class="text-[11px] text-emerald-700">MSSV: ${found.mssv}</p></div></div>`;
+        btn.disabled = false;
+      } else {
+        box.innerHTML = `<div class="w-full rounded-2xl bg-slate-50 border border-dashed border-slate-300 px-4 py-3 text-xs text-slate-500">${val ? 'Không tìm thấy MSSV này.' : 'Nhập MSSV để nhận diện tên và lớp.'}</div>`;
+        btn.disabled = true;
+      }
+    }
+
+    function login() {
+      const val = document.getElementById('mssv-input').value.trim().toUpperCase();
+      const found = students.find(s => s.mssv.toUpperCase() === val);
+      if (!found) return;
+      currentUser = found;
+      document.getElementById('header-user-text').textContent = `${found.name} (${found.mssv})`;
+      document.getElementById('header-user-info').classList.remove('hidden');
+      document.getElementById('header-user-info').classList.add('flex');
+      document.getElementById('btn-logout').classList.remove('hidden');
+      goToHub();
+      showToast(`Chào mừng ${found.name}!`, 'success');
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('header-user-info').classList.add('hidden');
+      document.getElementById('btn-logout').classList.add('hidden');
+      renderQuickChips();
+      handleMssvLookup();
+      showView('view-login');
+    }
+
+    /* ==================== HUB & EXAM ==================== */
+    function getStats(mssv, testId) {
+      return (progress[mssv] && progress[mssv][testId]) || { bestTotal: null, bestP1: null, bestP2: null, attempts: 0 };
+    }
+
+    function goToHub() {
+      document.getElementById('hub-user-name').textContent = currentUser.name;
+      document.getElementById('hub-user-meta').textContent = `MSSV: ${currentUser.mssv} • Lớp: ${currentUser.className}`;
+      const grid = document.getElementById('tests-grid');
+      grid.innerHTML = '';
+      let passed = 0, totalAtt = 0;
+
+      TESTS_DATA.forEach(t => {
+        const st = getStats(currentUser.mssv, t.id);
+        const pct = st.bestTotal !== null ? Math.round((st.bestTotal / 10) * 100) : 0;
+        const ok = st.bestTotal !== null && pct >= 70;
+        if (ok) passed++;
+        totalAtt += st.attempts;
+
+        const badge = st.bestTotal === null
+          ? `<span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">Chưa làm</span>`
+          : ok ? `<span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">Đạt (Pass B1)</span>`
+               : `<span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">Cần ôn thêm</span>`;
+        const barColor = st.bestTotal === null ? 'bg-slate-300' : ok ? 'bg-emerald-500' : 'bg-amber-500';
+
+        const card = document.createElement('div');
+        card.onclick = () => openTestModal(t.id);
+        card.className = 'group cursor-pointer rounded-3xl border border-slate-200 bg-white p-5 shadow-sm hover:-translate-y-1 hover:border-indigo-400 hover:shadow-xl transition';
+        card.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 font-extrabold flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition">T${t.id}</div>
+            ${badge}
+          </div>
+          <h4 class="mt-4 text-lg font-extrabold text-slate-900">${t.title}</h4>
+          <p class="mt-0.5 text-xs text-slate-500">${t.subtitle}</p>
+          <div class="mt-4">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-500">Tiến độ (mốc 70%)</span>
+              <span class="font-extrabold text-slate-800">${pct}%</span>
+            </div>
+            <div class="relative h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div class="${barColor} h-full rounded-full transition-all" style="width:${pct}%"></div>
+              <div class="absolute top-0 bottom-0 left-[70%] w-0.5 bg-slate-600/60" title="Mốc Pass B1 (70%)"></div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between text-xs">
+            <span class="font-semibold text-slate-600">Cao nhất: <strong class="text-indigo-700">${st.bestTotal !== null ? st.bestTotal + '/10' : '--/10'}</strong></span>
+            <span class="text-slate-400">${st.attempts} lượt làm</span>
+          </div>`;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('hub-passed-count').textContent = `${passed}/6`;
+      document.getElementById('hub-total-attempts').textContent = totalAtt;
+      showView('view-hub');
+    }
+
+    function openTestModal(testId) {
+      selectedModalTestId = testId;
+      const t = TESTS_DATA.find(x => x.id === testId);
+      const st = getStats(currentUser.mssv, testId);
+      document.getElementById('modal-test-title').textContent = t.title;
+      document.getElementById('modal-p1').textContent = st.bestP1 !== null ? `${st.bestP1}/5 câu` : 'Chưa làm';
+      document.getElementById('modal-p2').textContent = st.bestP2 !== null ? `${st.bestP2}/5 câu` : 'Chưa làm';
+      document.getElementById('modal-best').textContent = st.bestTotal !== null ? `${st.bestTotal}/10` : '--/10';
+      document.getElementById('modal-attempts').textContent = st.attempts;
+      const m = document.getElementById('test-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeTestModal() {
+      const m = document.getElementById('test-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function startSelectedTest() { closeTestModal(); startTest(selectedModalTestId); }
+
+    function startTest(testId) {
+      currentTest = TESTS_DATA.find(x => x.id === testId);
+      userAnswers = {};
+      isSubmitted = false;
+      document.getElementById('exam-title').textContent = `${currentTest.title} — Reading Part 1 & Part 2`;
+      document.getElementById('pdf-test-badge').textContent = currentTest.title;
+      document.getElementById('pdf-footer-label').textContent = `${currentTest.title} • B1 Preliminary (PET)`;
+      document.getElementById('validation-banner').classList.add('hidden');
+      document.getElementById('result-summary').classList.add('hidden');
+      ['btn-submit-top', 'btn-submit-bottom'].forEach(id => {
+        const b = document.getElementById(id); b.disabled = false; b.classList.remove('opacity-50', 'cursor-not-allowed');
+      });
+      renderPart1();
+      renderPart2();
+      updatePill();
+      showView('view-exam');
+    }
+
+    function resetCurrentExam() { if (currentTest) startTest(currentTest.id); }
+
+    function stimulusHtml(style, text) {
+      if (style === 'navy') return `<div class="sign-navy rounded"><div class="sign-navy-inner px-4 py-3 text-center font-bold text-xs sm:text-sm whitespace-pre-line">${text}</div></div>`;
+      if (style === 'red') return `<div class="sign-red rounded px-4 py-3 text-center font-extrabold text-xs sm:text-sm whitespace-pre-line">${text}</div>`;
+      if (style === 'email') return `<div class="sign-email rounded px-4 py-3 font-medium text-xs sm:text-sm whitespace-pre-line">${text}</div>`;
+      if (style === 'label') return `<div class="sign-label rounded px-4 py-3 font-bold text-xs sm:text-sm whitespace-pre-line">${text}</div>`;
+      return `<div class="sign-note rounded px-4 py-3 font-medium text-xs sm:text-sm whitespace-pre-line">${text}</div>`;
+    }
+
+    function renderPart1() {
+      const c = document.getElementById('part1-container');
+      c.innerHTML = '';
+      currentTest.part1.forEach(item => {
+        const d = document.createElement('div');
+        d.id = `q-card-${item.q}`;
+        d.className = 'py-5 first:pt-2 rounded-xl px-2 transition';
+        const opts = ['A', 'B', 'C'].map(l => `
+          <button type="button" id="p1-opt-${item.q}-${l}" onclick="selectAns(${item.q}, '${l}')"
+            class="w-full text-left flex items-start gap-2.5 px-3 py-2 rounded-lg border border-transparent hover:bg-slate-100 text-xs sm:text-sm transition">
+            <span class="font-extrabold text-slate-900">${l}.</span><span>${item.options[l]}</span>
+          </button>`).join('');
+        d.innerHTML = `
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-extrabold text-rose-600 uppercase">Question ${item.q}</span>
+            <span id="badge-${item.q}" class="hidden rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-bold text-white">Chưa chọn</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-5">${stimulusHtml(item.style, item.text)}</div>
+            <div class="md:col-span-1 flex justify-center"><div id="box-${item.q}" class="answer-box">—</div></div>
+            <div class="md:col-span-6 space-y-1">${opts}</div>
+          </div>
+          <div id="exp-${item.q}" class="mt-3 hidden rounded-xl border p-3 text-xs sm:text-sm"></div>`;
+        c.appendChild(d);
+      });
+    }
+
+    function renderPart2() {
+      document.getElementById('part2-instruction').textContent = currentTest.part2.instruction;
+      const pCont = document.getElementById('part2-people');
+      pCont.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+      currentTest.part2.people.forEach(p => {
+        const d = document.createElement('div');
+        d.id = `q-card-${p.q}`;
+        d.className = 'rounded-xl border border-slate-300 bg-slate-50/50 p-3.5 transition';
+        const btns = letters.map(l => `<button type="button" id="p2-opt-${p.q}-${l}" onclick="selectAns(${p.q}, '${l}')"
+          title="${currentTest.part2.options[l].title}"
+          class="h-8 w-8 rounded border border-slate-300 bg-white text-xs font-extrabold text-slate-700 hover:border-indigo-600 hover:bg-indigo-50 transition">${l}</button>`).join('');
+        d.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-extrabold flex items-center justify-center">${p.q}</span>
+                <span class="text-sm font-extrabold text-slate-900">${p.name}</span>
+                <span id="badge-${p.q}" class="hidden rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">Chưa chọn</span>
+                <span id="p2-title-${p.q}" class="hidden rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800"></span>
+              </div>
+              <p class="mt-1 text-xs sm:text-sm text-slate-700">${p.desc}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="flex flex-wrap gap-1">${btns}</div>
+              <div id="box-${p.q}" class="answer-box">—</div>
+            </div>
+          </div>
+          <div id="exp-${p.q}" class="mt-3 hidden rounded-xl border p-3 text-xs sm:text-sm"></div>`;
+        pCont.appendChild(d);
+      });
+
+      const grid = document.getElementById('part2-options-grid');
+      grid.innerHTML = '';
+      letters.forEach(l => {
+        const opt = currentTest.part2.options[l];
+        const card = document.createElement('div');
+        card.className = 'rounded-lg border-2 border-slate-800 bg-white p-3';
+        card.innerHTML = `<div class="flex items-start gap-2.5">
+          <span class="w-6 h-6 shrink-0 rounded bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center">${l}</span>
+          <div><h5 class="text-xs sm:text-sm font-extrabold text-slate-900">${opt.title}</h5><p class="mt-0.5 text-xs text-slate-700 leading-relaxed">${opt.text}</p></div>
+        </div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function selectAns(q, letter) {
+      if (isSubmitted) return;
+      userAnswers[q] = letter;
+      document.getElementById(`q-card-${q}`).classList.remove('unanswered-pulse');
+      document.getElementById(`badge-${q}`).classList.add('hidden');
+      const box = document.getElementById(`box-${q}`);
+      box.textContent = letter;
+      box.className = 'answer-box filled';
+
+      if (q <= 5) {
+        ['A', 'B', 'C'].forEach(l => {
+          const b = document.getElementById(`p1-opt-${q}-${l}`);
+          b.className = l === letter
+            ? 'w-full text-left flex items-start gap-2.5 px-3 py-2 rounded-lg border-2 border-indigo-600 bg-indigo-50 text-xs sm:text-sm font-semibold transition'
+            : 'w-full text-left flex items-start gap-2.5 px-3 py-2 rounded-lg border border-transparent hover:bg-slate-100 text-xs sm:text-sm transition';
+        });
+      } else {
+        ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].forEach(l => {
+          const b = document.getElementById(`p2-opt-${q}-${l}`);
+          b.className = l === letter
+            ? 'h-8 w-8 rounded border-2 border-indigo-700 bg-indigo-700 text-xs font-extrabold text-white transition'
+            : 'h-8 w-8 rounded border border-slate-300 bg-white text-xs font-extrabold text-slate-700 hover:border-indigo-600 hover:bg-indigo-50 transition';
+        });
+        const tb = document.getElementById(`p2-title-${q}`);
+        tb.textContent = `${letter}: ${currentTest.part2.options[letter].title}`;
+        tb.classList.remove('hidden');
+      }
+      updatePill();
+      if (Object.keys(userAnswers).length === 10) document.getElementById('validation-banner').classList.add('hidden');
+    }
+
+    function updatePill() {
+      const done = Object.keys(userAnswers).length;
+      const p = document.getElementById('progress-pill');
+      p.textContent = `Đã làm: ${done}/10 câu`;
+      p.className = done === 10
+        ? 'rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-extrabold text-emerald-700 border border-emerald-300'
+        : 'rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-extrabold text-indigo-700 border border-indigo-200';
+    }
+
+    function submitExam() {
+      if (isSubmitted) return;
+      const missing = [];
+      for (let q = 1; q <= 10; q++) if (!userAnswers[q]) missing.push(q);
+      if (missing.length > 0) {
+        document.getElementById('validation-msg').textContent = `Bạn còn bỏ sót câu: ${missing.join(', ')}. Vui lòng chọn đáp án cho tất cả 10 câu trước khi nộp!`;
+        document.getElementById('validation-banner').classList.remove('hidden');
+        missing.forEach(q => {
+          document.getElementById(`q-card-${q}`).classList.add('unanswered-pulse');
+          document.getElementById(`badge-${q}`).classList.remove('hidden');
+        });
+        document.getElementById(`q-card-${missing[0]}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast(`Còn ${missing.length} câu chưa chọn đáp án!`, 'error');
+        return;
+      }
+
+      isSubmitted = true;
+      ['btn-submit-top', 'btn-submit-bottom'].forEach(id => {
+        const b = document.getElementById(id); b.disabled = true; b.classList.add('opacity-50', 'cursor-not-allowed');
+      });
+
+      let p1 = 0, p2 = 0;
+      for (let q = 1; q <= 10; q++) {
+        const key = getEffectiveKey(currentTest.id, q);
+        const ok = userAnswers[q] === key.answer;
+        if (q <= 5 && ok) p1++;
+        if (q >= 6 && ok) p2++;
+        mark(q, ok, key.answer, key.explain);
+      }
+
+      const total = p1 + p2, pct = Math.round((total / 10) * 100), passed = pct >= 70;
+      if (!progress[currentUser.mssv]) progress[currentUser.mssv] = {};
+      const prev = progress[currentUser.mssv][currentTest.id] || { bestTotal: -1, bestP1: 0, bestP2: 0, attempts: 0 };
+      const attempts = prev.attempts + 1;
+      progress[currentUser.mssv][currentTest.id] = {
+        bestTotal: Math.max(prev.bestTotal, total),
+        bestP1: Math.max(prev.bestP1, p1),
+        bestP2: Math.max(prev.bestP2, p2),
+        attempts
+      };
+      saveProgress();
+
+      const sum = document.getElementById('result-summary');
+      sum.classList.remove('hidden');
+      sum.innerHTML = `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="rounded-full px-3 py-1 text-xs font-extrabold ${passed ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+            ${passed ? '✓ ĐẠT CHUẨN B1 (PASS)' : 'CẦN ÔN THÊM (<70%)'}
+          </span>
+          <h3 class="mt-2 text-2xl font-extrabold text-slate-900">Kết quả ${currentTest.title}: ${total}/10 (${pct}%)</h3>
+          <p class="mt-1 text-sm text-slate-600">Part 1: <strong>${p1}/5</strong> • Part 2: <strong>${p2}/5</strong> • Lượt làm thứ ${attempts}</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="resetCurrentExam()" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-200">Làm lại</button>
+          <button onclick="goToHub()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700">Về Sảnh chính</button>
+        </div></div>`;
+      sum.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(`Đã chấm điểm: ${total}/10 câu!`, passed ? 'success' : 'info');
+    }
+
+    function mark(q, ok, ans, exp) {
+      const box = document.getElementById(`box-${q}`);
+      const e = document.getElementById(`exp-${q}`);
+      box.className = ok ? 'answer-box correct' : 'answer-box wrong';
+      e.className = ok ? 'mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs sm:text-sm text-emerald-900'
+                       : 'mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs sm:text-sm text-red-900';
+      e.innerHTML = ok ? `<strong>✓ Chính xác! (Đáp án ${ans})</strong> — ${exp}` : `<strong>✕ Chưa đúng! Đáp án đúng là ${ans}.</strong> — ${exp}`;
+      e.classList.remove('hidden');
+    }
+
+    /* ==================== ADMIN AUTH & PANEL ==================== */
+    function openAdminEntry() {
+      if (isAdminLoggedIn) {
+        enterAdminPanel();
+        return;
+      }
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('admin-pin-error').classList.add('hidden');
+      const m = document.getElementById('admin-login-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+    }
+
+    function closeAdminLoginModal() {
+      const m = document.getElementById('admin-login-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function submitAdminLogin() {
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin !== ADMIN_PIN) {
+        document.getElementById('admin-pin-error').classList.remove('hidden');
+        return;
+      }
+      isAdminLoggedIn = true;
+      closeAdminLoginModal();
+      enterAdminPanel();
+      showToast('Đăng nhập Admin thành công!', 'success');
+    }
+
+    function enterAdminPanel() {
+      switchAdminTab('users');
+      showView('view-admin');
+    }
+
+    function exitAdminToUser() {
+      if (currentUser) goToHub();
+      else {
+        renderQuickChips();
+        handleMssvLookup();
+        showView('view-login');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      showToast('Đã đăng xuất Admin.', 'info');
+      exitAdminToUser();
+    }
+
+    function switchAdminTab(tab) {
+      const tabs = ['users', 'answers', 'firebase'];
+      tabs.forEach(t => {
+        const active = t === tab;
+        const pane = document.getElementById(`admin-tab-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (pane) pane.classList.toggle('hidden', !active);
+        if (btn) btn.className = active
+          ? 'px-5 py-2.5 rounded-2xl text-sm font-extrabold bg-indigo-600 text-white shadow-sm transition'
+          : 'px-5 py-2.5 rounded-2xl text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition';
+      });
+      if (tab === 'users') renderAdminUsersTable();
+      else if (tab === 'answers') renderAdminAnswersEditor();
+    }
+
+    /* Admin Tab 1: Users */
+    function renderAdminUsersTable() {
+      document.getElementById('admin-student-count').textContent = `${students.length} SV`;
+      const tbody = document.getElementById('admin-users-tbody');
+      tbody.innerHTML = '';
+      students.forEach((s, idx) => {
+        const userProg = progress[s.mssv] || {};
+        const doneTests = Object.keys(userProg).filter(k => userProg[k].bestTotal !== null).length;
+        const badges = TESTS_DATA.map(t => {
+          const st = userProg[t.id];
+          if (!st || st.bestTotal === null) {
+            return `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-400 text-[11px] font-semibold">T${t.id}: --</span>`;
+          }
+          const ok = st.bestTotal >= 7;
+          return `<span class="inline-block px-2 py-0.5 rounded ${ok ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'} text-[11px] font-bold">T${t.id}: ${st.bestTotal}/10</span>`;
+        }).join(' ');
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-extrabold text-indigo-700 whitespace-nowrap">${s.mssv}</td>
+          <td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">${s.name}</td>
+          <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${s.className}</td>
+          <td class="px-4 py-3 text-center font-extrabold text-slate-800 whitespace-nowrap">${doneTests}/6</td>
+          <td class="px-4 py-3"><div class="flex flex-wrap gap-1">${badges}</div></td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            <button type="button" onclick="adminDeleteStudent(${idx})" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">Xóa</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function adminAddStudent() {
+      const mssv = document.getElementById('admin-new-mssv').value.trim().toUpperCase();
+      const name = document.getElementById('admin-new-name').value.trim();
+      const className = document.getElementById('admin-new-class').value.trim().toUpperCase() || '18DDC';
+      if (!mssv || !name) return showToast('Vui lòng nhập đầy đủ MSSV và Họ tên!', 'error');
+      if (students.some(s => s.mssv.toUpperCase() === mssv)) return showToast('MSSV này đã tồn tại!', 'error');
+      students.push({ mssv, name, className });
+      saveStudents();
+      document.getElementById('admin-new-mssv').value = '';
+      document.getElementById('admin-new-name').value = '';
+      document.getElementById('admin-new-class').value = '';
+      renderAdminUsersTable();
+      renderQuickChips();
+      showToast(`Đã thêm sinh viên ${name}!`, 'success');
+    }
+
+    function adminDeleteStudent(idx) {
+      if (students.length <= 1) return showToast('Hệ thống cần ít nhất 1 sinh viên!', 'error');
+      const target = students[idx];
+      students.splice(idx, 1);
+      saveStudents();
+      if (currentUser && currentUser.mssv === target.mssv) {
+        currentUser = null;
+        document.getElementById('header-user-info').classList.add('hidden');
+        document.getElementById('btn-logout').classList.add('hidden');
+      }
+      renderAdminUsersTable();
+      renderQuickChips();
+      showToast(`Đã xóa MSSV ${target.mssv}.`, 'info');
+    }
+
+    /* Admin Tab 2: Answers & Explanations */
+    function renderAdminAnswersEditor() {
+      const testId = Number(document.getElementById('admin-test-select').value);
+      const test = TESTS_DATA.find(t => t.id === testId);
+      const list = document.getElementById('admin-answers-list');
+      list.innerHTML = '';
+
+      for (let q = 1; q <= 10; q++) {
+        const key = getEffectiveKey(testId, q);
+        const isP1 = q <= 5;
+        const choices = isP1 ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+        const qItem = isP1 ? test.part1.find(x => x.q === q) : test.part2.people.find(x => x.q === q);
+        const preview = isP1 ? qItem.text.replace(/\n/g, ' ') : `${qItem.name}: ${qItem.desc}`;
+        const selectOpts = choices.map(c => `<option value="${c}" ${key.answer === c ? 'selected' : ''}>${c}</option>`).join('');
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col gap-3';
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="flex items-start gap-2.5">
+              <span class="shrink-0 w-7 h-7 rounded-lg ${isP1 ? 'bg-rose-600' : 'bg-violet-700'} text-white text-xs font-extrabold flex items-center justify-center">${q}</span>
+              <div>
+                <p class="text-xs font-bold uppercase ${isP1 ? 'text-rose-600' : 'text-violet-700'}">${isP1 ? 'Part 1 (A–C)' : 'Part 2 (A–H)'}</p>
+                <p class="text-xs text-slate-600 line-clamp-2">${preview}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label for="admin-ans-${q}" class="text-xs font-bold text-slate-700">Đáp án đúng:</label>
+              <select id="admin-ans-${q}" class="px-3 py-1.5 rounded-xl border-2 border-emerald-300 bg-emerald-50 text-emerald-900 font-extrabold text-sm outline-none focus:border-emerald-600">
+                ${selectOpts}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="admin-exp-${q}" class="block text-xs font-bold text-slate-500 mb-1">Giải thích tiếng Việt:</label>
+            <textarea id="admin-exp-${q}" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">${key.explain}</textarea>
+          </div>`;
+        list.appendChild(card);
+      }
+    }
+
+    function saveAdminAnswers() {
+      const testId = Number(document.getElementById('admin-test-select').value);
+      if (!answerOverrides[testId]) answerOverrides[testId] = {};
+      for (let q = 1; q <= 10; q++) {
+        answerOverrides[testId][q] = {
+          answer: document.getElementById(`admin-ans-${q}`).value,
+          explain: document.getElementById(`admin-exp-${q}`).value.trim()
+        };
+      }
+      saveOverrides();
+      showToast(`Đã lưu đáp án & giải thích cho Test ${testId}!`, 'success');
+    }
+
+    function resetTestOverrides() {
+      const testId = Number(document.getElementById('admin-test-select').value);
+      delete answerOverrides[testId];
+      saveOverrides();
+      renderAdminAnswersEditor();
+      showToast(`Đã khôi phục đáp án mặc định cho Test ${testId}.`, 'info');
+    }
+
+    window.onload = function () {
+      loadData();
+      renderQuickChips();
+      handleMssvLookup();
+      initSavedFirebase();
+    };
+  </script>
+</body>
+</html>
