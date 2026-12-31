@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
@@ -126,6 +127,15 @@
     .history-details .chev { transition: transform 0.25s ease; }
     .history-details[open] .chev { transform: rotate(180deg); }
     .history-details[open] .hist-body { animation: cardEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    .font-great { font-family: 'Great Vibes', cursive; }
+    @keyframes hubGradient { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    .hub-hero {
+      background-image: linear-gradient(120deg, #0f172a 0%, #1e1b4b 16%, #4c1d95 34%, #7e22ce 52%, #be185d 74%, #e11d48 100%);
+      background-size: 220% 220%;
+      animation: hubGradient 16s ease infinite;
+    }
+    .hub-stat-card { transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease; }
+    .hub-stat-card:hover { transform: translateY(-3px); background-color: rgba(255, 255, 255, 0.16); }
     .dev-watermark {
       position: fixed;
       right: 7px;
@@ -181,8 +191,8 @@
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="header-user-text"></span>
         </div>
-        <button id="btn-logout" type="button" onclick="logout()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 transition-all active:scale-95">
-          Đổi MSSV
+        <button id="btn-logout" type="button" onclick="logout()" class="hidden px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 border border-slate-200 shadow-sm transition-all active:scale-95">
+          Đăng xuất
         </button>
         <!-- Chỉ hiển thị cho đúng tài khoản Nguyễn Thái Bình / 2409022016 (xem syncAdminVisibility) -->
         <button id="btn-admin-header" type="button" onclick="openAdminEntry()" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition-all active:scale-95 shadow-sm">
@@ -237,46 +247,78 @@
     </section>
 
     <!-- ==================== VIEW 2: MAIN HUB (6 TESTS) ==================== -->
-    <section id="view-hub" class="hidden space-y-6">
-      <div class="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-indigo-700 via-violet-700 to-fuchsia-700 p-6 sm:p-8 text-white shadow-xl shadow-indigo-500/20">
-        <div class="pointer-events-none absolute -top-16 -right-10 w-56 h-56 rounded-full bg-white/10 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-20 left-1/3 w-64 h-64 rounded-full bg-fuchsia-400/20 blur-3xl"></div>
-        <div class="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-200">Sảnh chính ôn luyện</p>
-            <h2 id="hub-user-name" class="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
-            <p id="hub-user-meta" class="mt-1 text-sm text-indigo-100"></p>
-          </div>
-          <div class="flex flex-wrap gap-3">
-            <div class="rounded-2xl bg-white/15 border border-white/15 px-4 py-3 backdrop-blur-sm">
-              <p class="text-xs text-indigo-100">Đạt chuẩn B1 (≥70%)</p>
-              <p id="hub-passed-count" class="text-2xl font-extrabold">0/6</p>
+    <section id="view-hub" class="hidden space-y-7">
+      <div class="hub-hero relative overflow-hidden rounded-[2rem] p-6 sm:p-9 text-white shadow-2xl shadow-indigo-950/30 ring-1 ring-white/15">
+        <div class="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-amber-300/25 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-28 left-1/4 h-72 w-72 rounded-full bg-fuchsia-400/25 blur-3xl"></div>
+        <div class="pointer-events-none absolute top-10 left-1/2 h-40 w-40 rounded-full bg-cyan-300/15 blur-2xl"></div>
+        <div class="pointer-events-none absolute inset-0 opacity-[0.07]" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 22px 22px;"></div>
+        <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-7">
+          <div class="max-w-xl">
+            <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3.5 py-1.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-200 backdrop-blur-sm">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7L12 2z"/></svg>
+              Sảnh chính ôn luyện B1
+            </span>
+            <div class="mt-4 flex flex-wrap items-end gap-x-3 gap-y-1">
+              <span class="font-great text-4xl sm:text-5xl leading-[1.15] bg-gradient-to-r from-amber-200 via-yellow-50 to-rose-200 bg-clip-text text-transparent pr-2">Xin chào</span>
+              <h2 id="hub-user-name" class="text-2xl sm:text-3xl font-extrabold tracking-tight pb-1"></h2>
             </div>
-            <div class="rounded-2xl bg-white/15 border border-white/15 px-4 py-3 backdrop-blur-sm">
-              <p class="text-xs text-indigo-100">Tổng lượt đã làm bài</p>
-              <p id="hub-total-attempts" class="text-2xl font-extrabold">0</p>
+            <p id="hub-user-meta" class="mt-1.5 text-sm text-indigo-100/90 font-medium"></p>
+            <div class="mt-4 flex flex-wrap gap-2 text-[11px] font-bold text-white/90">
+              <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1">Reading</span>
+              <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1">Writing + AI</span>
+              <span class="rounded-full bg-white/10 border border-white/15 px-3 py-1">Listening</span>
+              <span class="rounded-full bg-amber-300/20 border border-amber-200/30 px-3 py-1 text-amber-100">Lộ trình 6 Test</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 sm:gap-4 shrink-0">
+            <div class="hub-stat-card group relative overflow-hidden rounded-3xl bg-white/10 border border-white/20 p-4 sm:p-5 backdrop-blur-md min-w-0 sm:min-w-[145px]">
+              <div class="pointer-events-none absolute -right-5 -top-5 h-16 w-16 rounded-full bg-amber-300/20 blur-xl"></div>
+              <div class="relative flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-100">Đạt chuẩn B1</span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-300/20 text-amber-200">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3"/></svg>
+                </span>
+              </div>
+              <p id="hub-passed-count" class="relative mt-2 text-3xl font-extrabold tracking-tight">0/6</p>
+              <p class="relative text-[11px] text-indigo-100/80">≥70% tổng số câu Reading</p>
+            </div>
+            <div class="hub-stat-card group relative overflow-hidden rounded-3xl bg-white/10 border border-white/20 p-4 sm:p-5 backdrop-blur-md min-w-0 sm:min-w-[145px]">
+              <div class="pointer-events-none absolute -right-5 -top-5 h-16 w-16 rounded-full bg-cyan-300/20 blur-xl"></div>
+              <div class="relative flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-indigo-100">Tổng lượt đã làm bài</span>
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-300/20 text-cyan-100">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>
+                </span>
+              </div>
+              <p id="hub-total-attempts" class="relative mt-2 text-3xl font-extrabold tracking-tight">0</p>
+              <p class="relative text-[11px] text-indigo-100/80">Tất cả các Test</p>
             </div>
           </div>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex rounded-2xl bg-white p-1.5 border border-slate-200 shadow-sm">
-          <button id="hub-tab-btn-tests" type="button" onclick="switchHubTab('tests')" class="px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-sm transition-all">Đề thi</button>
-          <button id="hub-tab-btn-history" type="button" onclick="switchHubTab('history')" class="px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-all">Lịch sử làm bài</button>
+        <div class="inline-flex rounded-2xl bg-white/90 p-1.5 border border-white shadow-lg shadow-indigo-500/10 ring-1 ring-slate-200/70 backdrop-blur">
+          <button id="hub-tab-btn-tests" type="button" onclick="switchHubTab('tests')" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-indigo-500/25 transition-all">Đề thi</button>
+          <button id="hub-tab-btn-history" type="button" onclick="switchHubTab('history')" class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50/80 transition-all">Lịch sử làm bài</button>
         </div>
-        <span class="rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-xs font-bold text-indigo-700">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/80 border border-indigo-100 px-3.5 py-1.5 text-[11px] sm:text-xs font-bold text-indigo-700 shadow-sm backdrop-blur">
+          <span class="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-indigo-500 to-fuchsia-500"></span>
           Vạch mốc Pass B1: ≥70% tổng số câu Reading
         </span>
       </div>
 
       <div id="hub-panel-tests" class="space-y-4">
-        <h3 class="text-lg font-extrabold text-slate-900">Chọn Test để bắt đầu ôn tập</h3>
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">Chọn Test để bắt đầu ôn tập</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Mỗi lượt bắt đầu là một bài làm mới — đáp án cũ được xóa sạch.</p>
+        </div>
         <div id="tests-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 stagger"></div>
       </div>
 
       <div id="hub-panel-history" class="hidden space-y-4">
-        <div class="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+        <div class="rounded-3xl border border-white bg-white/85 p-5 sm:p-6 shadow-sm ring-1 ring-slate-200/70">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-lg font-extrabold text-slate-900">Lịch sử làm bài</h3>
@@ -498,20 +540,30 @@
           </div>
         </div>
 
-        <div class="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-3">
-          <div>
-            <h3 class="text-base font-extrabold text-slate-900">🤖 AI chấm điểm Writing (Gemini)</h3>
-            <p class="text-xs text-slate-600 mt-1">
-              Nhập Gemini API key để AI tự chấm Writing Part 2 &amp; 3 dựa trên đáp án mẫu Admin nhập bên dưới. Key lưu trên trình duyệt Admin và đồng bộ Firestore để máy sinh viên chấm bài khi nộp — chỉ dùng key có hạn mức phù hợp.
-            </p>
+        <div class="rounded-3xl bg-gradient-to-br from-white via-indigo-50/50 to-white border border-indigo-100 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">🤖 AI chấm điểm Writing (Gemini)</h3>
+              <p class="text-xs text-slate-600 mt-1">
+                Nhập Gemini API key để AI tự chấm Writing Part 2 &amp; 3 dựa trên đáp án mẫu Admin nhập bên dưới. Key lưu trên trình duyệt Admin và đồng bộ Firestore để máy sinh viên chấm bài khi nộp — chỉ dùng key có hạn mức phù hợp.
+              </p>
+            </div>
+            <span id="ai-connection-badge" class="rounded-full bg-slate-100 text-slate-600 border border-slate-200 px-3 py-1 text-[11px] font-extrabold whitespace-nowrap">Chưa kiểm tra</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input id="ai-key-input" type="password" autocomplete="off" placeholder="Gemini API key (AIza...)" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
-            <input id="ai-model-input" type="text" autocomplete="off" placeholder="gemini-2.5-flash" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+            <input id="ai-key-input" type="password" autocomplete="off" oninput="resetAiConnectionStatus()" placeholder="Gemini API key (AIza...)" class="sm:col-span-2 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
+            <input id="ai-model-input" type="text" autocomplete="off" oninput="resetAiConnectionStatus()" placeholder="gemini-2.5-flash" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" />
           </div>
-          <button type="button" onclick="saveAiConfig()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-sm transition">
-            Lưu cấu hình AI
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="saveAiConfig()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-sm transition-all active:scale-[.98]">
+              Lưu cấu hình AI
+            </button>
+            <button id="btn-test-ai" type="button" onclick="testAiConnection()" class="inline-flex items-center gap-2 rounded-xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 px-5 py-2 text-xs sm:text-sm font-extrabold text-emerald-700 shadow-sm transition-all active:scale-[.98] disabled:opacity-60">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+              <span>Kiểm tra kết nối AI</span>
+            </button>
+          </div>
+          <div id="ai-connection-status" class="hidden rounded-2xl border p-3.5 text-xs sm:text-sm font-semibold leading-relaxed" role="status" aria-live="polite"></div>
         </div>
 
         <div id="admin-answers-list" class="space-y-3"></div>
@@ -1147,6 +1199,93 @@
     function renderAiConfigFields() {
       const k = document.getElementById('ai-key-input'); if (k) k.value = aiConfig.apiKey || '';
       const m = document.getElementById('ai-model-input'); if (m) m.value = aiConfig.model || 'gemini-2.5-flash';
+      resetAiConnectionStatus();
+    }
+
+    function resetAiConnectionStatus() {
+      const box = document.getElementById('ai-connection-status');
+      const badge = document.getElementById('ai-connection-badge');
+      if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+      if (badge) {
+        badge.className = 'rounded-full bg-slate-100 text-slate-600 border border-slate-200 px-3 py-1 text-[11px] font-extrabold whitespace-nowrap';
+        badge.textContent = 'Chưa kiểm tra';
+      }
+    }
+
+    function setAiConnectionStatus(state, title, detail) {
+      const box = document.getElementById('ai-connection-status');
+      const badge = document.getElementById('ai-connection-badge');
+      if (!box || !badge) return;
+      const styles = {
+        loading: ['bg-indigo-50 border-indigo-200 text-indigo-800', 'bg-indigo-100 text-indigo-700 border-indigo-200', 'Đang kiểm tra...'],
+        ok: ['bg-emerald-50 border-emerald-300 text-emerald-800', 'bg-emerald-100 text-emerald-700 border-emerald-300', 'Key hoạt động tốt'],
+        err: ['bg-rose-50 border-rose-300 text-rose-800', 'bg-rose-100 text-rose-700 border-rose-300', 'Key chưa hoạt động']
+      };
+      const [boxCls, badgeCls, badgeText] = styles[state] || styles.err;
+      box.className = `rounded-2xl border p-3.5 text-xs sm:text-sm font-semibold leading-relaxed ${boxCls}`;
+      box.innerHTML = `<p class="font-extrabold">${escapeHtml(title)}</p><p class="mt-0.5 font-medium">${escapeHtml(detail)}</p>`;
+      box.classList.remove('hidden');
+      badge.className = `rounded-full border px-3 py-1 text-[11px] font-extrabold whitespace-nowrap ${badgeCls}`;
+      badge.textContent = badgeText;
+    }
+
+    let aiCheckToken = 0;
+    async function testAiConnection() {
+      const key = (document.getElementById('ai-key-input').value || '').trim();
+      const model = (document.getElementById('ai-model-input').value || '').trim() || 'gemini-2.5-flash';
+      if (!key) {
+        setAiConnectionStatus('err', 'Chưa có API key', 'Vui lòng nhập Gemini API key trước khi kiểm tra kết nối.');
+        showToast('Vui lòng nhập Gemini API key trước khi kiểm tra!', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-test-ai');
+      const label = btn ? btn.querySelector('span') : null;
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-60', 'cursor-wait'); }
+      if (label) label.textContent = 'Đang kiểm tra...';
+      const token = ++aiCheckToken;
+      setAiConnectionStatus('loading', 'Đang kiểm tra kết nối Gemini AI...', `Model: ${model}. Đang gửi yêu cầu thử tới Google Gemini.`);
+      const started = Date.now();
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: 'Return ONLY valid JSON: {"status":"ok"}' }] }],
+            generationConfig: { temperature: 0, responseMimeType: 'application/json', maxOutputTokens: 64 }
+          })
+        });
+        let data = null;
+        try { data = await res.json(); } catch { data = null; }
+        if (!res.ok) {
+          const detail = (data && data.error && data.error.message) || '';
+          let hint = '';
+          if (res.status === 400 && /api key not valid|api_key_invalid/i.test(detail)) hint = 'API key không hợp lệ hoặc đã bị thu hồi.';
+          else if (res.status === 403) hint = 'Key không có quyền dùng Gemini API hoặc bị hạn chế.';
+          else if (res.status === 404) hint = 'Model không tồn tại với key này — kiểm tra lại tên model.';
+          else if (res.status === 429) hint = 'Key đã hết hạn mức (quota) hoặc bị giới hạn tần suất.';
+          else if (res.status >= 500) hint = 'Máy chủ Gemini đang lỗi tạm thời — thử lại sau.';
+          throw new Error(`${hint || 'Không thể xác thực key.'}${detail ? ' Chi tiết: ' + detail : ''} (HTTP ${res.status})`);
+        }
+        const cand = (data && data.candidates && data.candidates[0]) || {};
+        const text = (((cand.content || {}).parts) || []).map(p => p.text || '').join('');
+        let parsed = null;
+        try { parsed = JSON.parse((text.match(/\{[\s\S]*\}/) || [text])[0]); } catch { parsed = null; }
+        if (!parsed || parsed.status !== 'ok') throw new Error('Gemini phản hồi không đúng định dạng JSON mong đợi — có thể model không hỗ trợ responseMimeType JSON.');
+        if (token !== aiCheckToken) return;
+        const ms = Date.now() - started;
+        setAiConnectionStatus('ok', 'Key hoạt động tốt, ổn định', `Đã kết nối Gemini thành công với model "${model}" (${ms} ms). Key sẵn sàng để chấm Writing Part 2 & 3 dựa trên đáp án mẫu.`);
+        showToast('Key Gemini hoạt động tốt và ổn định!', 'success');
+      } catch (err) {
+        if (token !== aiCheckToken) return;
+        let msg = (err && err.message) ? err.message : 'Lỗi không xác định';
+        if (/failed to fetch|networkerror|load failed/i.test(msg)) msg = 'Không kết nối được tới máy chủ Gemini. Kiểm tra mạng hoặc chặn CORS.';
+        setAiConnectionStatus('err', 'Key Gemini chưa hoạt động', `${msg} Hãy kiểm tra API key, model, hạn mức và kết nối mạng.`);
+        showToast('Key Gemini chưa hoạt động — xem chi tiết!', 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.classList.remove('opacity-60', 'cursor-wait'); }
+        if (label) label.textContent = 'Kiểm tra kết nối AI';
+      }
     }
 
     function saveAiConfig() {
@@ -1313,6 +1452,14 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
       const grid = document.getElementById('tests-grid');
       grid.innerHTML = '';
       let passed = 0, totalAtt = 0;
+      const cardThemes = {
+        1: { bar: 'from-rose-500 via-red-500 to-orange-400', tile: 'from-rose-500 to-orange-500', ring: 'hover:border-rose-300' },
+        2: { bar: 'from-indigo-500 via-violet-500 to-fuchsia-500', tile: 'from-indigo-500 to-violet-600', ring: 'hover:border-indigo-300' },
+        3: { bar: 'from-sky-500 via-cyan-500 to-teal-400', tile: 'from-sky-500 to-cyan-600', ring: 'hover:border-sky-300' },
+        4: { bar: 'from-emerald-500 via-teal-500 to-lime-400', tile: 'from-emerald-500 to-teal-600', ring: 'hover:border-emerald-300' },
+        5: { bar: 'from-amber-500 via-orange-500 to-rose-500', tile: 'from-amber-500 to-orange-600', ring: 'hover:border-amber-300' },
+        6: { bar: 'from-fuchsia-500 via-purple-500 to-indigo-600', tile: 'from-fuchsia-500 to-purple-600', ring: 'hover:border-fuchsia-300' }
+      };
 
       TESTS_DATA.forEach(t => {
         const hasContent = testHasContent(t);
@@ -1322,41 +1469,51 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
         const ok = hasContent && st.bestTotal !== null && pct >= 70;
         if (ok) passed++;
         totalAtt += st.attempts;
+        const th = cardThemes[t.id] || cardThemes[2];
 
         const badge = !hasContent
-          ? `<span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">Chưa có bài</span>`
+          ? `<span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500">Chưa có bài</span>`
           : st.bestTotal === null
-          ? `<span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">Chưa làm</span>`
-          : ok ? `<span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">Đạt (Pass B1)</span>`
-               : `<span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">Cần ôn thêm</span>`;
-        const barColor = st.bestTotal === null ? 'bg-slate-300' : ok ? 'bg-emerald-500' : 'bg-amber-500';
+          ? `<span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">Chưa làm</span>`
+          : ok ? `<span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700">Đạt (Pass B1)</span>`
+               : `<span class="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-700">Cần ôn thêm</span>`;
+        const barColor = st.bestTotal === null
+          ? 'bg-gradient-to-r from-slate-300 to-slate-400'
+          : ok ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
+               : 'bg-gradient-to-r from-amber-500 to-orange-400';
 
         const card = document.createElement('div');
         card.onclick = () => hasContent ? openTestModal(t.id) : showToast(`${t.title} chưa có bài. Vui lòng chờ cập nhật đề!`, 'info');
         card.className = hasContent
-          ? 'group cursor-pointer rounded-3xl border border-slate-200 bg-white p-5 shadow-sm hover:-translate-y-1 hover:border-indigo-400 hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-300'
-          : 'rounded-3xl border border-dashed border-slate-300 bg-white/60 p-5 opacity-80';
+          ? `group relative cursor-pointer overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_12px_40px_-22px_rgba(15,23,42,0.45)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl ${th.ring}`
+          : 'relative overflow-hidden rounded-3xl border border-dashed border-slate-300 bg-white/60 p-5 opacity-80';
         card.innerHTML = `
-          <div class="flex items-start justify-between">
-            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-700 font-extrabold flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300">T${t.id}</div>
+          <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${hasContent ? th.bar : 'from-slate-300 to-slate-200'}"></div>
+          <div class="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-gradient-to-br ${hasContent ? th.bar : 'from-slate-200 to-slate-100'} opacity-10 blur-2xl transition-opacity duration-300 group-hover:opacity-25"></div>
+          <div class="relative flex items-start justify-between gap-3">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${hasContent ? th.tile : 'from-slate-300 to-slate-400'} text-sm font-extrabold text-white shadow-lg">T${t.id}</div>
             ${badge}
           </div>
-          <h4 class="mt-4 text-lg font-extrabold text-slate-900">${t.title}</h4>
-          <p class="mt-0.5 text-xs text-slate-500">${hasContent ? t.subtitle : 'Chưa cập nhật đề — vui lòng quay lại sau'}</p>
-          <div class="mt-4">
-            <div class="flex justify-between text-xs font-semibold mb-1.5">
-              <span class="text-slate-500">Tiến độ (mốc 70%)</span>
-              <span class="font-extrabold text-slate-800">${pct}%</span>
+          <h4 class="relative mt-4 text-lg font-extrabold tracking-tight text-slate-900">${t.title}</h4>
+          <p class="relative mt-1 text-xs leading-relaxed text-slate-500">${hasContent ? t.subtitle : 'Chưa cập nhật đề — vui lòng quay lại sau'}</p>
+          <div class="relative mt-4">
+            <div class="flex justify-between text-[11px] font-bold uppercase tracking-wide mb-1.5">
+              <span class="text-slate-400">Tiến độ ôn tập</span>
+              <span class="text-slate-800">${pct}%</span>
             </div>
-            <div class="relative h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div class="relative h-2.5 w-full rounded-full bg-slate-100 overflow-hidden ring-1 ring-slate-200/60">
               <div class="${barColor} h-full rounded-full transition-all duration-700" style="width:${pct}%"></div>
-              <div class="absolute top-0 bottom-0 left-[70%] w-0.5 bg-slate-600/60" title="Mốc Pass B1 (70%)"></div>
+              <div class="absolute top-0 bottom-0 left-[70%] w-0.5 bg-slate-700/50" title="Mốc Pass B1 (70%)"></div>
             </div>
           </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+          <div class="relative mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
             <span class="font-semibold text-slate-600">Điểm cao nhất: <strong class="text-indigo-700">${hasContent && st.bestTotal !== null ? st.bestTotal + '/' + maxReading : '--'}</strong></span>
-            <span class="rounded-full bg-slate-100 px-2 py-0.5 font-bold text-slate-600">Tổng lượt: ${hasContent ? st.attempts : 0}</span>
-          </div>`;
+            <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">Tổng lượt: ${hasContent ? st.attempts : 0}</span>
+          </div>
+          ${hasContent ? `<div class="relative mt-4 inline-flex w-full items-center justify-between rounded-2xl bg-slate-50 px-3.5 py-2.5 text-xs font-extrabold text-slate-700 ring-1 ring-slate-200/70 transition-all duration-300 group-hover:bg-indigo-600 group-hover:text-white group-hover:ring-indigo-600">
+            <span>Vào làm bài</span>
+            <svg class="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </div>` : ''}`;
         grid.appendChild(card);
       });
 
@@ -1374,8 +1531,8 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
       if (!testsPanel || !histPanel) return;
       testsPanel.classList.toggle('hidden', isHist);
       histPanel.classList.toggle('hidden', !isHist);
-      const activeCls = 'px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-sm transition-all';
-      const idleCls = 'px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-all';
+      const activeCls = 'px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-indigo-500/25 transition-all';
+      const idleCls = 'px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-indigo-700 hover:bg-indigo-50/80 transition-all';
       document.getElementById('hub-tab-btn-tests').className = isHist ? idleCls : activeCls;
       document.getElementById('hub-tab-btn-history').className = isHist ? activeCls : idleCls;
       if (isHist) renderHistory();
