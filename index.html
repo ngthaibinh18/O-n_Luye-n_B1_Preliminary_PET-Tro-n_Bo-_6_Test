@@ -68,7 +68,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Great+Vibes&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Be+Vietnam+Pro:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Great+Vibes&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
@@ -108,21 +108,24 @@
       --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
       --shadow-active: 0 12px 32px rgba(59, 130, 246, 0.15);
       --shadow-modal: 0 24px 48px rgba(15, 23, 42, 0.12);
-      /* Be Vietnam Pro covers Vietnamese diacritics at every weight; mono labels stay in it too */
+      /* Be Vietnam Pro for Vietnamese UI; Atkinson Hyperlegible for English reading & instructions */
       --font-display: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif;
       --font-body: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif;
+      --font-reading: 'Atkinson Hyperlegible', 'Be Vietnam Pro', system-ui, sans-serif;
       --font-mono: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif;
       --font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --reading-size: 1.125rem;
     }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       font-family: var(--font-body);
       font-size: 16px;
-      line-height: 1.55;
+      line-height: 1.6;
       letter-spacing: 0;
       background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       font-synthesis-weight: none;
@@ -183,8 +186,24 @@
     /* ===== Shared surfaces ===== */
     .surface-card { background: var(--surface); border: 1px solid var(--outline); border-radius: 20px; }
     .panel-card { background: var(--elevated); border: 1px solid var(--outline); border-radius: 28px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04); }
-    .instruction { font-size: 1.125rem; line-height: 1.75; color: var(--ink-muted); }
-    .reading-passage { font-size: 1.1875rem; line-height: 2; color: var(--ink); letter-spacing: 0.004em; }
+    .instruction { font-family: var(--font-reading); font-size: 1.125rem; line-height: 1.7; color: var(--ink-muted); }
+    .reading-passage { font-family: var(--font-reading); font-size: var(--reading-size, 1.125rem); line-height: 1.75; color: var(--ink); letter-spacing: 0.005em; }
+    .reading-passage p { padding: 4px 8px; border-radius: 8px; transition: background-color 180ms ease; }
+    .reading-passage.has-ruler p.is-ruler-active { background: var(--sun-soft); box-shadow: inset 3px 0 0 var(--sun-deep); }
+    .reading-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-radius: 16px; background: var(--sunken); border: 1px solid var(--outline); }
+    .reading-tool-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 12px;
+      border: 1px solid var(--outline); background: #fff; color: var(--ink);
+      font-family: var(--font-body); font-size: 1rem; font-weight: 700;
+    }
+    .reading-tool-btn.is-on { background: var(--sun-soft); border-color: var(--sun-deep); color: var(--sun-deep); }
+    .reading-scroll-box { max-height: 58vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .reading-scroll-box.is-collapsed { display: none; }
+    @media (min-width: 768px) {
+      .reading-scroll-box { max-height: none; overflow-y: visible; }
+      .reading-scroll-box.is-collapsed { display: grid; }
+    }
     .eyebrow { font-family: var(--font-mono); font-size: 1rem; font-weight: 500; color: var(--ink-muted); }
     .divider { border-top: 1px solid var(--outline); }
 
@@ -325,7 +344,8 @@
     }
     .option-tile:not(:disabled):active { transform: scale(0.97); transition-duration: 120ms; }
     .option-tile:disabled { cursor: default; }
-    .answer-tile { min-height: 96px; padding: 16px 18px; font-size: 1.0625rem; }
+    .answer-tile { min-height: 64px; height: auto; padding: 14px 16px; font-size: 1.0625rem; text-align: left; }
+    @media (min-width: 640px) { .answer-tile { min-height: 80px; padding: 16px 18px; } }
     .answer-tile.is-correct, .answer-tile.is-wrong { padding-right: 54px; }
     .letter-tile {
       justify-content: center; min-height: 56px; min-width: 56px; padding: 8px; border-radius: 16px;
@@ -559,20 +579,52 @@
       letter-spacing: 0.08em; color: rgba(100, 116, 139, 0.5); pointer-events: none; user-select: none; white-space: nowrap;
     }
 
+    .pb-safe { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .exam-bottom-bar {
+      position: sticky; bottom: 0; z-index: 25;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--outline); border-radius: 24px 24px 0 0;
+      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.06);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      margin: 0 -4px;
+    }
+    @media (min-width: 640px) {
+      .exam-bottom-bar {
+        position: static; backdrop-filter: none; -webkit-backdrop-filter: none;
+        border: 1px solid var(--outline); border-radius: 28px; background: var(--surface);
+        box-shadow: none; padding: 24px; margin: 0 auto;
+      }
+    }
+    @media (hover: none) {
+      .lesson-card.is-open:hover, .option-tile:not(:disabled):hover, .btn:hover:not(:disabled), .history-card:hover {
+        transform: none !important; box-shadow: none !important;
+      }
+      .lesson-card.is-open:hover { border-color: var(--outline); }
+      .option-tile:not(:disabled):not(.is-correct):not(.is-wrong):hover { border-color: var(--outline); background: var(--surface); }
+      .option-tile.is-selected:hover { border-color: var(--sky); background: var(--sky-soft); }
+    }
     @media (max-width: 1023px) {
       .exam-toolbar { position: static !important; }
     }
     @media (max-width: 640px) {
-      body > header { position: static !important; }
+      body > header { position: sticky !important; top: 0; }
       .hub-hero { padding: 20px; }
       .lesson-card { padding: 20px; }
       .lesson-title, .lesson-card--wide .lesson-title { font-size: 22px; }
       .quiz-score-card { padding: 20px; }
       .seg-tab { padding: 8px 12px; white-space: normal; line-height: 1.2; }
-      #toast-container { left: 16px; right: 16px; bottom: 16px; width: auto; max-width: none; }
+      #toast-container { left: 16px; right: 16px; top: 80px; bottom: auto; width: auto; max-width: none; }
       .skill-option { flex-wrap: wrap; row-gap: 12px; }
       .skill-option > .flex-1 { flex: 1 1 calc(100% - 60px) !important; }
       .skill-option > .pill { margin-left: 60px; }
+      .responsive-table thead { display: none; }
+      .responsive-table, .responsive-table tbody, .responsive-table tr, .responsive-table td { display: block; width: 100%; }
+      .responsive-table tbody { padding: 12px; }
+      .responsive-table tr { border: 1px solid var(--outline); border-radius: 20px; background: #fff; padding: 14px 16px; margin-bottom: 12px; }
+      .responsive-table tr:last-child { margin-bottom: 0; }
+      .responsive-table td { padding: 6px 0 !important; text-align: left !important; white-space: normal !important; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .responsive-table td[data-label]::before { content: attr(data-label); font-weight: 700; color: var(--ink-muted); flex: none; }
+      .responsive-table td[data-label="Điểm cao nhất"] { flex-direction: column; align-items: flex-start; }
     }
     @media (prefers-contrast: more) {
       :root { --ink: #000; --ink-muted: #1F2937; --outline: #64748B; --outline-strong: #334155; }
@@ -601,16 +653,18 @@
 
   <!-- Top Header -->
   <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-    <div class="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-2 px-5 py-2 sm:px-6">
-      <button type="button" onclick="handleLogoClick()" class="flex min-h-[56px] items-center gap-3 rounded-2xl pr-2 text-left" aria-label="Về trang chính">
-        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-500 font-display text-lg font-bold text-white">B1</span>
-        <span class="block">
-          <span class="block font-display text-lg font-bold leading-tight text-slate-900 sm:text-xl">Ôn luyện B1 Preliminary</span>
-          <span class="block text-sm text-slate-600"><span class="font-semibold text-blue-800">Reading</span> · <span class="font-semibold text-amber-700">Writing</span> · <span class="font-semibold text-berry-700">Listening</span></span>
+    <div class="mx-auto flex max-w-[1280px] items-center justify-between gap-2 px-5 py-2 sm:px-6">
+      <button type="button" onclick="handleLogoClick()" class="flex min-h-[56px] min-w-0 items-center gap-3 rounded-2xl pr-2 text-left" aria-label="Về trang chính">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-500 font-display text-lg font-bold text-white sm:h-12 sm:w-12">B1</span>
+        <span class="min-w-0 truncate">
+          <span class="block truncate font-display text-lg font-bold leading-tight text-slate-900 sm:text-xl">Ôn luyện B1</span>
+          <span class="hidden text-sm text-slate-600 sm:block"><span class="font-semibold text-blue-800">Reading</span> · <span class="font-semibold text-amber-700">Writing</span> · <span class="font-semibold text-berry-700">Listening</span></span>
         </span>
       </button>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <!-- Desktop controls -->
+      <div class="hidden items-center gap-2 sm:flex sm:flex-wrap">
+        <span id="exam-timer-desktop" class="pill pill--neutral hidden font-mono tabular-nums" style="font-family:var(--font-code)" aria-live="off">00:00</span>
         <div id="header-user-info" class="hidden min-h-[56px] items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 text-sm font-bold text-slate-700">
           <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 00-16 0"/><circle cx="12" cy="8" r="4"/></svg>
@@ -623,6 +677,34 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
           <span>Admin</span>
         </button>
+      </div>
+
+      <!-- Mobile compact 1-row controls -->
+      <div class="flex shrink-0 items-center gap-2 sm:hidden">
+        <span id="exam-timer-mobile" class="pill pill--neutral hidden tabular-nums" style="font-family:var(--font-code)" aria-live="off">00:00</span>
+        <button id="btn-mobile-menu" type="button" onclick="toggleMobileMenu()" class="icon-btn hidden" aria-label="Menu tài khoản" aria-expanded="false" aria-controls="mobile-nav-menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile compact drawer/dropdown -->
+    <div id="mobile-nav-menu" class="hidden border-t border-slate-200 bg-white px-5 py-4 sm:hidden">
+      <div class="space-y-3">
+        <div class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 00-16 0"/><circle cx="12" cy="8" r="4"/></svg>
+          </span>
+          <span id="mobile-user-text" class="min-w-0 truncate text-base font-bold text-slate-800"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" onclick="closeMobileMenu(); goToHub()" class="btn btn-secondary btn-compact w-full">Đề thi</button>
+          <button type="button" onclick="closeMobileMenu(); goToHub(); switchHubTab('history')" class="btn btn-secondary btn-compact w-full">Lịch sử</button>
+        </div>
+        <div class="flex gap-3">
+          <button id="btn-admin-mobile" type="button" onclick="closeMobileMenu(); openAdminEntry()" class="btn btn-dark btn-compact hidden flex-1">Admin</button>
+          <button type="button" onclick="closeMobileMenu(); logout()" class="btn btn-coral-outline btn-compact flex-1">Đăng xuất</button>
+        </div>
       </div>
     </div>
   </header>
@@ -843,16 +925,26 @@
         </div>
       </article>
 
-      <!-- Bottom Submit Bar -->
-      <div class="mx-auto flex max-w-4xl flex-col items-stretch gap-3 rounded-[28px] border border-slate-200 bg-slate-50 p-5 sm:flex-row sm:items-center sm:p-6">
+      <!-- Bottom Submit & Mobile Question Navigation Bar -->
+      <div id="exam-bottom-nav" class="exam-bottom-bar mx-auto flex max-w-4xl flex-col gap-3 sm:flex-row sm:items-center">
+        <div class="grid grid-cols-2 gap-3 sm:hidden">
+          <button type="button" onclick="navQuestion(-1)" class="btn btn-secondary btn-compact w-full">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            Câu trước
+          </button>
+          <button type="button" onclick="navQuestion(1)" class="btn btn-secondary btn-compact w-full">
+            Câu sau
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
         <button id="btn-submit-bottom" type="button" onclick="submitExam()" class="btn btn-big btn-primary w-full sm:flex-1">
           Nộp bài &amp; chấm điểm
         </button>
-        <button type="button" onclick="resetCurrentExam()" class="btn btn-secondary w-full sm:w-auto">
+        <button type="button" onclick="resetCurrentExam()" class="btn btn-secondary hidden w-full sm:inline-flex sm:w-auto">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0115.5-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 01-15.5 6.4L3 16"/><path d="M3 21v-5h5"/></svg>
           Làm lại bài này
         </button>
-        <button type="button" onclick="goToHub()" class="btn btn-ghost w-full sm:w-auto">Về sảnh chính</button>
+        <button type="button" onclick="goToHub()" class="btn btn-ghost hidden w-full sm:inline-flex sm:w-auto">Về sảnh chính</button>
       </div>
     </section>
 
@@ -916,7 +1008,7 @@
             <span id="admin-student-count" class="pill pill--neutral font-mono tabular-nums">0 SV</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-left text-base">
+            <table class="responsive-table w-full border-collapse text-left text-base">
               <thead>
                 <tr class="border-b border-slate-200 bg-slate-50 text-base text-slate-600">
                   <th class="whitespace-nowrap px-4 py-4 font-bold">MSSV</th>
@@ -1798,11 +1890,32 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
 
     function showView(id) {
       if (id === 'view-admin' && typeof isAdminAuthorizedUser === 'function' && !isAdminAuthorizedUser()) return;
+      if (typeof closeMobileMenu === 'function') closeMobileMenu();
       ['view-login', 'view-hub', 'view-exam', 'view-admin'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+      const inExam = id === 'view-exam';
+      ['exam-timer-desktop', 'exam-timer-mobile'].forEach(tid => {
+        const tEl = document.getElementById(tid);
+        if (tEl) tEl.classList.toggle('hidden', !inExam);
+      });
+      if (!inExam && typeof stopExamTimer === 'function') stopExamTimer();
       const el = document.getElementById(id);
       if (el) { el.classList.remove('view-enter'); void el.offsetWidth; el.classList.add('view-enter'); }
       window.scrollTo({ top: 0, behavior: scrollBehavior() });
       requestAnimationFrame(repositionVisibleSegments);
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-nav-menu');
+      const btn = document.getElementById('btn-mobile-menu');
+      if (!menu || !btn) return;
+      const open = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!open));
+    }
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobile-nav-menu');
+      const btn = document.getElementById('btn-mobile-menu');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
     }
 
     /* ===== Admin visibility: chỉ đúng tài khoản Nguyễn Thái Bình / 2409022016 ===== */
@@ -1813,11 +1926,11 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
       return mssv === ADMIN_OWNER_MSSV && name === ADMIN_OWNER_NAME.normalize('NFC');
     }
     function syncAdminVisibility() {
-      const btn = document.getElementById('btn-admin-header');
-      if (!btn) return;
       const ok = isAdminAuthorizedUser();
-      btn.classList.toggle('hidden', !ok);
-      btn.classList.toggle('flex', ok);
+      const btn = document.getElementById('btn-admin-header');
+      if (btn) { btn.classList.toggle('hidden', !ok); btn.classList.toggle('flex', ok); }
+      const mBtn = document.getElementById('btn-admin-mobile');
+      if (mBtn) mBtn.classList.toggle('hidden', !ok);
     }
 
     function handleLogoClick() {
@@ -1861,6 +1974,10 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
       if (!found) return;
       currentUser = found;
       document.getElementById('header-user-text').textContent = `${found.name} (${found.mssv})`;
+      const mText = document.getElementById('mobile-user-text');
+      if (mText) mText.textContent = `${found.name} (${found.mssv})`;
+      const mMenuBtn = document.getElementById('btn-mobile-menu');
+      if (mMenuBtn) mMenuBtn.classList.remove('hidden');
       document.getElementById('header-user-info').classList.remove('hidden');
       document.getElementById('header-user-info').classList.add('flex');
       document.getElementById('btn-logout').classList.remove('hidden');
@@ -1872,6 +1989,9 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
     function logout() {
       currentUser = null;
       isAdminLoggedIn = false;
+      closeMobileMenu();
+      const mMenuBtn = document.getElementById('btn-mobile-menu');
+      if (mMenuBtn) mMenuBtn.classList.add('hidden');
       document.getElementById('header-user-info').classList.add('hidden');
       document.getElementById('btn-logout').classList.add('hidden');
       syncAdminVisibility();
@@ -2211,6 +2331,42 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
       toggle('extra-listening-container', scopeHasListening(scope) && hasLs);
       updatePill();
       showView('view-exam');
+      startExamTimer();
+    }
+
+    let examTimerHandle = null;
+    let examElapsedSec = 0;
+    function renderExamTimer() {
+      const mm = String(Math.floor(examElapsedSec / 60)).padStart(2, '0');
+      const ss = String(examElapsedSec % 60).padStart(2, '0');
+      const txt = `${mm}:${ss}`;
+      ['exam-timer-desktop', 'exam-timer-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      });
+    }
+    function startExamTimer() {
+      stopExamTimer();
+      examElapsedSec = 0;
+      renderExamTimer();
+      examTimerHandle = setInterval(() => { examElapsedSec++; renderExamTimer(); }, 1000);
+    }
+    function stopExamTimer() {
+      if (examTimerHandle) { clearInterval(examTimerHandle); examTimerHandle = null; }
+    }
+    function navQuestion(dir) {
+      const targets = Array.from(document.querySelectorAll(
+        '#base-reading-container:not(.hidden) [id^="q-card-"], ' +
+        '#extra-reading-container:not(.hidden) .question-card, ' +
+        '#extra-listening-container:not(.hidden) .question-card, ' +
+        '#extra-writing-container:not(.hidden) textarea'
+      ));
+      if (!targets.length) return;
+      const anchor = 110;
+      let idx = targets.findIndex(el => el.getBoundingClientRect().top > anchor + 8);
+      if (idx === -1) idx = targets.length;
+      const nextIdx = dir > 0 ? Math.min(targets.length - 1, idx) : Math.max(0, idx - 2);
+      targets[nextIdx].scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     }
 
     function resetCurrentExam() { if (currentTest) startTest(currentTest.id, currentScope); }
@@ -2535,6 +2691,7 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
       }
 
       isSubmitted = true;
+      stopExamTimer();
       ['btn-submit-top', 'btn-submit-bottom'].forEach(id => {
         const b = document.getElementById(id); b.disabled = true; b.classList.add('opacity-50', 'cursor-not-allowed');
       });
@@ -3019,12 +3176,12 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td class="whitespace-nowrap px-4 py-4 font-mono text-base font-bold text-slate-700">${s.mssv}</td>
-          <td class="whitespace-nowrap px-4 py-4 text-base font-bold text-slate-900">${s.name}</td>
-          <td class="whitespace-nowrap px-4 py-4 text-base text-slate-600">${s.className}</td>
-          <td class="whitespace-nowrap px-4 py-4 text-center font-mono text-base font-bold tabular-nums text-slate-800">${doneTests}/6</td>
-          <td class="px-4 py-4"><div class="flex flex-wrap gap-1.5">${badges}</div></td>
-          <td class="whitespace-nowrap px-4 py-4 text-right">
+          <td data-label="MSSV" class="whitespace-nowrap px-4 py-4 font-mono text-base font-bold text-slate-700">${s.mssv}</td>
+          <td data-label="Họ và tên" class="whitespace-nowrap px-4 py-4 text-base font-bold text-slate-900">${s.name}</td>
+          <td data-label="Lớp" class="whitespace-nowrap px-4 py-4 text-base text-slate-600">${s.className}</td>
+          <td data-label="Đã làm" class="whitespace-nowrap px-4 py-4 text-center font-mono text-base font-bold tabular-nums text-slate-800">${doneTests}/6</td>
+          <td data-label="Điểm cao nhất" class="px-4 py-4"><div class="flex flex-wrap gap-1.5">${badges}</div></td>
+          <td data-label="Thao tác" class="whitespace-nowrap px-4 py-4 text-right">
             <button type="button" onclick="adminDeleteStudent(${idx})" class="btn btn-secondary btn-compact">Xóa</button>
           </td>`;
         tbody.appendChild(tr);
@@ -3609,10 +3766,42 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
       showToast(`Đã lưu bài Writing Test ${testId}`, 'success');
       if (typeof updatePill === 'function') updatePill();
     }
+    function autoGrowTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.max(112, el.scrollHeight) + 'px';
+    }
+    let readingFontPx = 18;
+    function adjustReadingFont(delta) {
+      readingFontPx = Math.min(24, Math.max(16, readingFontPx + delta));
+      document.documentElement.style.setProperty('--reading-size', readingFontPx + 'px');
+    }
+    function toggleReadingCollapse(btn) {
+      const wrap = btn && btn.closest('.reading-wrap');
+      const box = wrap && wrap.querySelector('.reading-scroll-box');
+      if (!box) return;
+      const collapsed = box.classList.toggle('is-collapsed');
+      btn.textContent = collapsed ? 'Mở đoạn văn' : 'Thu gọn';
+      btn.setAttribute('aria-expanded', String(!collapsed));
+    }
+    function toggleReadingRuler(btn) {
+      const wrap = btn && btn.closest('.reading-wrap');
+      if (!wrap) return;
+      const on = !btn.classList.contains('is-on');
+      btn.classList.toggle('is-on', on);
+      wrap.querySelectorAll('.reading-passage').forEach(p => {
+        p.classList.toggle('has-ruler', on);
+        if (on && !p.querySelector('p.is-ruler-active')) {
+          const first = p.querySelector('p');
+          if (first) first.classList.add('is-ruler-active');
+        }
+      });
+    }
     function updateExtraWordCount(inputId, outId) {
       const el = document.getElementById(inputId);
       const out = document.getElementById(outId);
       if (!el || !out) return;
+      autoGrowTextarea(el);
       const n = el.value.trim() ? el.value.trim().split(/\s+/).length : 0;
       out.textContent = `${n} từ`;
       if (typeof updatePill === 'function') updatePill();
@@ -3696,10 +3885,21 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
         </div>`;
       }).join('');
 
+      const readingBar = () => `
+        <div class="reading-toolbar">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="adjustReadingFont(-2)" class="reading-tool-btn" aria-label="Giảm cỡ chữ đoạn văn">A-</button>
+            <button type="button" onclick="adjustReadingFont(2)" class="reading-tool-btn" aria-label="Tăng cỡ chữ đoạn văn">A+</button>
+            <button type="button" onclick="toggleReadingRuler(this)" class="reading-tool-btn" aria-label="Bật thước đọc dòng">Thước đọc</button>
+          </div>
+          <button type="button" onclick="toggleReadingCollapse(this)" class="reading-tool-btn md:hidden" aria-expanded="true">Thu gọn</button>
+        </div>`;
+
       const passage = (obj) => `
-        <div class="space-y-3">
+        <div class="reading-wrap space-y-3">
           <h4 class="text-center font-display text-xl font-bold text-slate-900 sm:text-2xl">${obj.title}</h4>
-          <div class="surface-card grid grid-cols-1 gap-5 p-5 sm:p-6 md:grid-cols-2">
+          ${readingBar()}
+          <div class="reading-scroll-box surface-card grid grid-cols-1 gap-5 p-5 sm:p-6 md:grid-cols-2">
             <div class="reading-passage space-y-4 md:border-r md:border-slate-200 md:pr-5">${obj.passageLeft.map(p => `<p>${p}</p>`).join('')}</div>
             <div class="reading-passage space-y-4">${obj.passageRight.map(p => `<p>${p}</p>`).join('')}</div>
           </div>
@@ -3738,14 +3938,22 @@ Return ONLY valid JSON: {"score": <number 0-10>, "feedback": "<nhan xet tieng Vi
             <span class="${secLabel}">Reading</span><span class="${secLabel}">Part 5</span><span class="${secNum}">Questions 26–35</span>
           </div>
           <p class="instruction">${ext.part5.instruction}</p>
-          <div class="space-y-3">
+          <div class="reading-wrap space-y-3">
             <p class="font-display text-lg font-bold text-slate-800">${ext.part5.title}</p>
-            <div class="surface-card reading-passage p-5 sm:p-6">${ext.part5.passage}</div>
+            ${readingBar()}
+            <div class="reading-scroll-box surface-card reading-passage p-5 sm:p-6">${ext.part5.passage}</div>
           </div>
           <div class="space-y-4">${p5Rows}</div>
         </div>
       `;
       rCont.classList.remove('hidden');
+      rCont.onclick = (e) => {
+        const p = e.target.closest('.reading-passage.has-ruler p');
+        if (!p) return;
+        const wrap = p.closest('.reading-wrap');
+        if (wrap) wrap.querySelectorAll('.reading-passage p.is-ruler-active').forEach(el => el.classList.remove('is-ruler-active'));
+        p.classList.add('is-ruler-active');
+      };
 
       // WRITING HTML
       const wP1Rows = ext.writing.part1.items.map(it => `
